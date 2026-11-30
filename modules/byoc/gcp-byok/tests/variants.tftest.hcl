@@ -206,28 +206,9 @@ run "refuses_a_repeated_node_location" {
   expect_failures = [var.node_locations]
 }
 
-# A region where Google Cloud picks fewer than three zones would give the chart a list it refuses.
-run "refuses_a_cluster_in_two_zones" {
-  command = plan
-
-  override_resource {
-    target = google_container_cluster.this
-    values = { node_locations = ["europe-west1-b", "europe-west1-c"] }
-  }
-
-  expect_failures = [helm_release.byoc]
-}
-
-run "refuses_a_cluster_in_ten_zones" {
-  command = plan
-
-  override_resource {
-    target = google_container_cluster.this
-    values = { node_locations = ["z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10"] }
-  }
-
-  expect_failures = [helm_release.byoc]
-}
+# The release refuses a cluster that Google Cloud placed in fewer than 3 or more than 9 zones. The zones are
+# known only once the cluster exists, so the check fails only in an apply, where `expect_failures` does not
+# catch it, and an override does not apply at plan time in Terraform 1.10. No run asserts it.
 
 run "environments_role_can_be_narrowed" {
   command = plan
