@@ -1,15 +1,70 @@
 # Changelog
 
-All notable changes are recorded here. This provider has not been released yet; the entries below
-describe what is on `main`.
+All notable changes are recorded here. Changes on `main` that are not in a release yet go under
+"Unreleased".
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions will follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) once released. Note that a refreshed
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Note that a refreshed
 OpenAPI snapshot which changes or removes a field the provider reads is a **breaking change for the
 provider**, and gets a minor or major release with upgrade notes, even when the API itself considers
 the change compatible.
 
 ## Unreleased
+
+## 0.1.0-beta.2 - 2026-12-01
+
+### Added
+
+BYOK, where the customer builds the Kubernetes cluster, from the Cloud Management API snapshot of
+2026-11-20 (the `main` revision of `restatedev/restate-cloud` recorded in
+`pkg/api/cloud/PROVENANCE.md`, which includes the merge of #2699):
+
+- `restate_cloud_byok_registration_key` creates the one-use key that registers a BYOK region, and
+  exports the key (sensitive), the region id it reserves and its expiry. A key expires four hours after
+  it is created. The API cannot read a key back, so a refresh keeps the state, every argument other than
+  `deregister_region_on_destroy` replaces the key, and the resource cannot be imported. With
+  `deregister_region_on_destroy` a destroy also removes the region the key registered
+  (`DeleteByokRegion`), which Restate refuses while the region hosts environments. It is off by default.
+- `modules/byoc/gcp-byok` builds a GKE cluster for a BYOK region, registers it with the resource above and
+  installs the BYOC Helm chart. It turns on `enable_insecure_binding_system_unauthenticated` for the
+  Concierge and keeps the binding to `system:authenticated` refused. It passes the zones of the cluster,
+  sorted by name, to the chart as `region.availabilityZones`, from 3 to 9 distinct names, and
+  `node_locations` accepts 3 to 9 zones to match.
+- Registration keys that start with `rrk_` are redacted from error text.
+- `restate_cloud_byok_registration_key` exports `image_pull` (`registry`, `username`, `password`
+  (sensitive) and `repository_prefix`), the registry proxy credential that `CreateByokRegistrationKey`
+  returns with the key, from the `main` revision of `restatedev/restate-cloud` recorded in
+  `pkg/api/cloud/PROVENANCE.md`. It is null when the control plane returns none. `modules/byoc/gcp-byok`
+  takes `image_source_mode`, `direct` by default, which pulls every image from Restate's registry proxy
+  with a Secret built from `image_pull`, and `mirror`, which keeps the earlier behaviour and still needs
+  `image_source_registry`. Direct mode needs a BYOC chart that has `imageSource.mode`.
+
+Managed BYOC access, from the Cloud Management API snapshot of 2026-11-25 (the head of
+restatedev/restate-cloud#2939, merged on 2026-11-25; see `pkg/api/cloud/PROVENANCE.md`). It needs a Restate
+Cloud control plane release that contains `SetRegionAccess`; against an older one, the resource fails with a
+message that says so.
+
+- `restate_cloud_byoc_region_access` sets who may reach the entry point of an AWS region built with a region
+  grant. `entry_source_cidrs` lists the IPv4 networks that may connect directly, where leaving it out admits
+  every address and an empty set admits none. `private_link` publishes a VPC endpoint service for the
+  principals in `allowed_principals`. The resource exports `endpoint_service_name`, `endpoint_service_state`
+  and `availability_zone_ids`, and an apply that enables PrivateLink waits until AWS has created the service,
+  so an `aws_vpc_endpoint` can use the name in the same apply. It sets the whole setting, so a destroy returns
+  the region to its defaults. A refresh reports changes made outside Terraform, a region that is gone leaves
+  the state, and the import ID is `<account ID>/<region ID>`. A 409 for a region that is still being built and
+  a 503 are retried until the timeout.
+- A 501 answer is no longer retried, because the server does not offer the operation.
+
+### Fixed
+
+- The AWS region grant in `modules/byoc/aws` let no AWS region be built: its deny on rewriting the grant's
+  tag matched every `CreateOpenIDConnectProvider`, because IAM evaluates the tags of a create call as the
+  resource's tags. Two denies now compare the tag's value with the grant's id instead.
+- `modules/byoc/gcp-byok` no longer removes the labels and the key id annotation that the region
+  installation operator puts on the pull Secret, which every apply after activation stripped and the
+  operator then wrote back.
+
+## 0.1.0-beta.1 - 2026-11-20
 
 ### Added
 
@@ -43,46 +98,6 @@ Managed BYOC, from the Cloud Management API snapshot of 2026-11-12:
 - `management_api_key` may be an organization API key with role
   `rst:role::OrganizationRegionGrantAccess`. The provider recognises it at configure time and gives
   an explicit error when it is used for anything other than region grants and BYOC regions.
-
-BYOK, where the customer builds the Kubernetes cluster, from the Cloud Management API snapshot of
-2026-11-20 (the `main` revision of `restatedev/restate-cloud` recorded in
-`pkg/api/cloud/PROVENANCE.md`, which includes the merge of #2699):
-
-- `restate_cloud_byok_registration_key` creates the one-use key that registers a BYOK region, and
-  exports the key (sensitive), the region id it reserves and its expiry. A key expires four hours after
-  it is created. The API cannot read a key back, so a refresh keeps the state, every argument other than
-  `deregister_region_on_destroy` replaces the key, and the resource cannot be imported. With
-  `deregister_region_on_destroy` a destroy also removes the region the key registered
-  (`DeleteByokRegion`), which Restate refuses while the region hosts environments. It is off by default.
-- `modules/byoc/gcp-byok` builds a GKE cluster for a BYOK region, registers it with the resource above and
-  installs the BYOC Helm chart. It turns on `enable_insecure_binding_system_unauthenticated` for the
-  Concierge and keeps the binding to `system:authenticated` refused. It passes the zones of the cluster,
-  sorted by name, to the chart as `region.availabilityZones`, from 3 to 9 distinct names, and
-  `node_locations` accepts 3 to 9 zones to match.
-- Registration keys that start with `rrk_` are redacted from error text.
-- `restate_cloud_byok_registration_key` exports `image_pull` (`registry`, `username`, `password`
-  (sensitive) and `repository_prefix`), the registry proxy credential that `CreateByokRegistrationKey`
-  returns with the key, from the `main` revision of `restatedev/restate-cloud` recorded in
-  `pkg/api/cloud/PROVENANCE.md`. It is null when the control plane returns none. `modules/byoc/gcp-byok`
-  takes `image_source_mode`, `direct` by default, which pulls every image from Restate's registry proxy
-  with a Secret built from `image_pull`, and `mirror`, which keeps the earlier behaviour and still needs
-  `image_source_registry`. Direct mode needs a BYOC chart that has `imageSource.mode`.
-
-Managed BYOC access, from the Cloud Management API snapshot of 2026-11-25 (the head of
-restatedev/restate-cloud#2939, which is not merged yet; see `pkg/api/cloud/PROVENANCE.md`). It needs a Restate
-Cloud control plane release that contains `SetRegionAccess`; against an older one, the resource fails with a
-message that says so.
-
-- `restate_cloud_byoc_region_access` sets who may reach the entry point of an AWS region built with a region
-  grant. `entry_source_cidrs` lists the IPv4 networks that may connect directly, where leaving it out admits
-  every address and an empty set admits none. `private_link` publishes a VPC endpoint service for the
-  principals in `allowed_principals`. The resource exports `endpoint_service_name`, `endpoint_service_state`
-  and `availability_zone_ids`, and an apply that enables PrivateLink waits until AWS has created the service,
-  so an `aws_vpc_endpoint` can use the name in the same apply. It sets the whole setting, so a destroy returns
-  the region to its defaults. A refresh reports changes made outside Terraform, a region that is gone leaves
-  the state, and the import ID is `<account ID>/<region ID>`. A 409 for a region that is still being built and
-  a 503 are retried until the timeout.
-- A 501 answer is no longer retried, because the server does not offer the operation.
 
 Resources:
 
