@@ -109,8 +109,8 @@ func (r *CloudByokRegistrationKeyResource) Schema(_ context.Context, _ resource.
 			},
 			"cloud": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Cloud the region's cluster runs on. Only `gcp` is supported.",
-				Validators:          []validator.String{stringvalidator.OneOf(string(cloud.CloudGCP))},
+				MarkdownDescription: "Cloud the region's cluster runs on: `gcp`, `aws` or `azure`.",
+				Validators:          []validator.String{stringvalidator.OneOf(string(cloud.CloudGCP), string(cloud.CloudAWS), string(cloud.CloudAzure))},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"provider_region": schema.StringAttribute{

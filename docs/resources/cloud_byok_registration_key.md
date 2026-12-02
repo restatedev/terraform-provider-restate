@@ -64,7 +64,7 @@ output "byok_pull_password" {
 
 ### Required
 
-- `cloud` (String) Cloud the region's cluster runs on. Only `gcp` is supported.
+- `cloud` (String) Cloud the region's cluster runs on: `gcp`, `aws` or `azure`.
 - `provider_region` (String) The cloud's own name for where the cluster runs, for example `us-central1`. The region must report the same name when it registers, and the chart takes it as `region.providerRegion`.
 
 ### Optional

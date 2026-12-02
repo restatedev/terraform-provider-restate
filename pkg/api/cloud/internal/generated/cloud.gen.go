@@ -67,12 +67,18 @@ func (e CreateApiKeyResponseState) Valid() bool {
 
 // Defines values for CreateByokRegistrationKeyRequestCloud.
 const (
-	CreateByokRegistrationKeyRequestCloudGcp CreateByokRegistrationKeyRequestCloud = "gcp"
+	CreateByokRegistrationKeyRequestCloudAws   CreateByokRegistrationKeyRequestCloud = "aws"
+	CreateByokRegistrationKeyRequestCloudAzure CreateByokRegistrationKeyRequestCloud = "azure"
+	CreateByokRegistrationKeyRequestCloudGcp   CreateByokRegistrationKeyRequestCloud = "gcp"
 )
 
 // Valid indicates whether the value is a known member of the CreateByokRegistrationKeyRequestCloud enum.
 func (e CreateByokRegistrationKeyRequestCloud) Valid() bool {
 	switch e {
+	case CreateByokRegistrationKeyRequestCloudAws:
+		return true
+	case CreateByokRegistrationKeyRequestCloudAzure:
+		return true
 	case CreateByokRegistrationKeyRequestCloudGcp:
 		return true
 	default:
@@ -628,16 +634,16 @@ func (e RegionGrantDescriptionCloud) Valid() bool {
 
 // Defines values for RegionGrantOwner.
 const (
-	ACCOUNT      RegionGrantOwner = "ACCOUNT"
-	ORGANIZATION RegionGrantOwner = "ORGANIZATION"
+	RegionGrantOwnerACCOUNT      RegionGrantOwner = "ACCOUNT"
+	RegionGrantOwnerORGANIZATION RegionGrantOwner = "ORGANIZATION"
 )
 
 // Valid indicates whether the value is a known member of the RegionGrantOwner enum.
 func (e RegionGrantOwner) Valid() bool {
 	switch e {
-	case ACCOUNT:
+	case RegionGrantOwnerACCOUNT:
 		return true
-	case ORGANIZATION:
+	case RegionGrantOwnerORGANIZATION:
 		return true
 	default:
 		return false
@@ -683,6 +689,21 @@ func (e RegionGrantStatusReason) Valid() bool {
 	case CONFIRMATIONFAILED:
 		return true
 	case CONFIRMING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RegionKubernetesApiPending.
+const (
+	True RegionKubernetesApiPending = true
+)
+
+// Valid indicates whether the value is a known member of the RegionKubernetesApiPending enum.
+func (e RegionKubernetesApiPending) Valid() bool {
+	switch e {
+	case True:
 		return true
 	default:
 		return false
@@ -815,6 +836,141 @@ func (e ReserveByocRegionRequestCloud) Valid() bool {
 	}
 }
 
+// Defines values for RoleBindingEntryInheritedFromKind.
+const (
+	RoleBindingEntryInheritedFromKindORGANIZATION RoleBindingEntryInheritedFromKind = "ORGANIZATION"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingEntryInheritedFromKind enum.
+func (e RoleBindingEntryInheritedFromKind) Valid() bool {
+	switch e {
+	case RoleBindingEntryInheritedFromKindORGANIZATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingEntrySubject0Kind.
+const (
+	RoleBindingEntrySubject0KindUSER RoleBindingEntrySubject0Kind = "USER"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingEntrySubject0Kind enum.
+func (e RoleBindingEntrySubject0Kind) Valid() bool {
+	switch e {
+	case RoleBindingEntrySubject0KindUSER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingEntrySubject1Kind.
+const (
+	RoleBindingEntrySubject1KindGROUP RoleBindingEntrySubject1Kind = "GROUP"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingEntrySubject1Kind enum.
+func (e RoleBindingEntrySubject1Kind) Valid() bool {
+	switch e {
+	case RoleBindingEntrySubject1KindGROUP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingEntrySubject2Kind.
+const (
+	RoleBindingEntrySubject2KindORGANIZATIONMEMBERS RoleBindingEntrySubject2Kind = "ORGANIZATION_MEMBERS"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingEntrySubject2Kind enum.
+func (e RoleBindingEntrySubject2Kind) Valid() bool {
+	switch e {
+	case RoleBindingEntrySubject2KindORGANIZATIONMEMBERS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingScope0Kind.
+const (
+	RoleBindingScope0KindORGANIZATION RoleBindingScope0Kind = "ORGANIZATION"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingScope0Kind enum.
+func (e RoleBindingScope0Kind) Valid() bool {
+	switch e {
+	case RoleBindingScope0KindORGANIZATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingScope1Kind.
+const (
+	RoleBindingScope1KindACCOUNT RoleBindingScope1Kind = "ACCOUNT"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingScope1Kind enum.
+func (e RoleBindingScope1Kind) Valid() bool {
+	switch e {
+	case RoleBindingScope1KindACCOUNT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingSubject0Kind.
+const (
+	RoleBindingSubject0KindUSER RoleBindingSubject0Kind = "USER"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingSubject0Kind enum.
+func (e RoleBindingSubject0Kind) Valid() bool {
+	switch e {
+	case RoleBindingSubject0KindUSER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingSubject1Kind.
+const (
+	RoleBindingSubject1KindGROUP RoleBindingSubject1Kind = "GROUP"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingSubject1Kind enum.
+func (e RoleBindingSubject1Kind) Valid() bool {
+	switch e {
+	case RoleBindingSubject1KindGROUP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleBindingSubject2Kind.
+const (
+	RoleBindingSubject2KindORGANIZATIONMEMBERS RoleBindingSubject2Kind = "ORGANIZATION_MEMBERS"
+)
+
+// Valid indicates whether the value is a known member of the RoleBindingSubject2Kind enum.
+func (e RoleBindingSubject2Kind) Valid() bool {
+	switch e {
+	case RoleBindingSubject2KindORGANIZATIONMEMBERS:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RoleId.
 const (
 	RstRoleAdminAccess             RoleId = "rst:role::AdminAccess"
@@ -842,6 +998,24 @@ func (e RoleId) Valid() bool {
 	}
 }
 
+// Defines values for UpdateAccountApiKeyResponseState.
+const (
+	UpdateAccountApiKeyResponseStateACTIVE  UpdateAccountApiKeyResponseState = "ACTIVE"
+	UpdateAccountApiKeyResponseStateDELETED UpdateAccountApiKeyResponseState = "DELETED"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAccountApiKeyResponseState enum.
+func (e UpdateAccountApiKeyResponseState) Valid() bool {
+	switch e {
+	case UpdateAccountApiKeyResponseStateACTIVE:
+		return true
+	case UpdateAccountApiKeyResponseStateDELETED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateAccountResponseOwnershipType.
 const (
 	UpdateAccountResponseOwnershipTypeOWNED          UpdateAccountResponseOwnershipType = "OWNED"
@@ -854,6 +1028,24 @@ func (e UpdateAccountResponseOwnershipType) Valid() bool {
 	case UpdateAccountResponseOwnershipTypeOWNED:
 		return true
 	case UpdateAccountResponseOwnershipTypeSECONDARYOWNED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateApiKeyResponseState.
+const (
+	UpdateApiKeyResponseStateACTIVE  UpdateApiKeyResponseState = "ACTIVE"
+	UpdateApiKeyResponseStateDELETED UpdateApiKeyResponseState = "DELETED"
+)
+
+// Valid indicates whether the value is a known member of the UpdateApiKeyResponseState enum.
+func (e UpdateApiKeyResponseState) Valid() bool {
+	switch e {
+	case UpdateApiKeyResponseStateACTIVE:
+		return true
+	case UpdateApiKeyResponseStateDELETED:
 		return true
 	default:
 		return false
@@ -881,6 +1073,24 @@ func (e UpdateEnvironmentTierRequestTierId) Valid() bool {
 	case UpdateEnvironmentTierRequestTierIdPREMIUM:
 		return true
 	case UpdateEnvironmentTierRequestTierIdSTARTER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateOrganizationApiKeyResponseState.
+const (
+	UpdateOrganizationApiKeyResponseStateACTIVE  UpdateOrganizationApiKeyResponseState = "ACTIVE"
+	UpdateOrganizationApiKeyResponseStateDELETED UpdateOrganizationApiKeyResponseState = "DELETED"
+)
+
+// Valid indicates whether the value is a known member of the UpdateOrganizationApiKeyResponseState enum.
+func (e UpdateOrganizationApiKeyResponseState) Valid() bool {
+	switch e {
+	case UpdateOrganizationApiKeyResponseStateACTIVE:
+		return true
+	case UpdateOrganizationApiKeyResponseStateDELETED:
 		return true
 	default:
 		return false
@@ -939,6 +1149,9 @@ type AddAccountSecondaryOwnerResponse struct {
 	SecondaryOwnersUserIds []string `json:"secondaryOwnersUserIds"`
 }
 
+// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+type AllowedSourceCidrs = []string
+
 // CheckPermissionRequest defines model for CheckPermissionRequest.
 type CheckPermissionRequest struct {
 	union json.RawMessage
@@ -982,7 +1195,9 @@ type ConflictError struct {
 
 // CreateAccountApiKeyRequest defines model for CreateAccountApiKeyRequest.
 type CreateAccountApiKeyRequest struct {
-	Description *string `json:"description,omitempty"`
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
 
 	// RoleId Role identifier for an account-scoped management API key.
 	RoleId AccountApiKeyRoleId `json:"roleId"`
@@ -990,10 +1205,13 @@ type CreateAccountApiKeyRequest struct {
 
 // CreateAccountApiKeyResponse defines model for CreateAccountApiKeyResponse.
 type CreateAccountApiKeyResponse struct {
-	AccountId   string  `json:"accountId"`
-	ApiKey      string  `json:"apiKey"`
-	Description *string `json:"description,omitempty"`
-	KeyId       string  `json:"keyId"`
+	AccountId string `json:"accountId"`
+
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	ApiKey             string              `json:"apiKey"`
+	Description        *string             `json:"description,omitempty"`
+	KeyId              string              `json:"keyId"`
 
 	// RoleId Role identifier for an account-scoped management API key.
 	RoleId AccountApiKeyRoleId `json:"roleId"`
@@ -1012,8 +1230,10 @@ type CreateAccountResponse struct {
 
 // CreateApiKeyRequest defines model for CreateApiKeyRequest.
 type CreateApiKeyRequest struct {
-	Description   *string `json:"description,omitempty"`
-	EnvironmentId string  `json:"environmentId"`
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
+	EnvironmentId      string              `json:"environmentId"`
 
 	// RoleId Role identifier for an environment-scoped API key.
 	RoleId RoleId `json:"roleId"`
@@ -1021,10 +1241,13 @@ type CreateApiKeyRequest struct {
 
 // CreateApiKeyResponse defines model for CreateApiKeyResponse.
 type CreateApiKeyResponse struct {
-	AccountId     string `json:"accountId"`
-	ApiKey        string `json:"apiKey"`
-	EnvironmentId string `json:"environmentId"`
-	KeyId         string `json:"keyId"`
+	AccountId string `json:"accountId"`
+
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	ApiKey             string              `json:"apiKey"`
+	EnvironmentId      string              `json:"environmentId"`
+	KeyId              string              `json:"keyId"`
 
 	// RoleId Role identifier for an environment-scoped API key.
 	RoleId RoleId                    `json:"roleId"`
@@ -1036,7 +1259,7 @@ type CreateApiKeyResponseState string
 
 // CreateByokRegistrationKeyRequest defines model for CreateByokRegistrationKeyRequest.
 type CreateByokRegistrationKeyRequest struct {
-	// Cloud Cloud the region's cluster runs on. BYOK supports GCP.
+	// Cloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
 	Cloud CreateByokRegistrationKeyRequestCloud `json:"cloud"`
 
 	// ProviderRegion The cloud's own name for where the region runs. The region must report the same name to register.
@@ -1046,7 +1269,7 @@ type CreateByokRegistrationKeyRequest struct {
 	RegionDisplayName *string `json:"regionDisplayName,omitempty"`
 }
 
-// CreateByokRegistrationKeyRequestCloud Cloud the region's cluster runs on. BYOK supports GCP.
+// CreateByokRegistrationKeyRequestCloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
 type CreateByokRegistrationKeyRequestCloud string
 
 // CreateByokRegistrationKeyResponse defines model for CreateByokRegistrationKeyResponse.
@@ -1069,7 +1292,7 @@ type CreateByokRegistrationKeyResponse struct {
 		Username string `json:"username"`
 	} `json:"imagePull,omitempty"`
 
-	// RegionId The id the key gives the region it registers, reserved when the key is minted. Give it to the BYOC chart as `region.id`. The chart derives the region's Concierge audience and proxy endpoint from it.
+	// RegionId The id the key gives the region it registers, reserved when the key is minted. The BYOC chart's installer takes it from the key when the region registers, so the chart needs it only to pin the region as `region.id`.
 	RegionId RegionId `json:"regionId"`
 
 	// RegistrationKey Registers one BYOK region for this account, cloud and provider region, once. Shown only in this response. Give it to the BYOC chart as its registration Secret.
@@ -1100,7 +1323,9 @@ type CreateEnvironmentResponse struct {
 
 // CreateOrganizationApiKeyRequest defines model for CreateOrganizationApiKeyRequest.
 type CreateOrganizationApiKeyRequest struct {
-	Description *string `json:"description,omitempty"`
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
 
 	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
 	RoleId OrganizationApiKeyRoleId `json:"roleId"`
@@ -1108,10 +1333,12 @@ type CreateOrganizationApiKeyRequest struct {
 
 // CreateOrganizationApiKeyResponse defines model for CreateOrganizationApiKeyResponse.
 type CreateOrganizationApiKeyResponse struct {
-	ApiKey         string  `json:"apiKey"`
-	Description    *string `json:"description,omitempty"`
-	KeyId          string  `json:"keyId"`
-	OrganizationId string  `json:"organizationId"`
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	ApiKey             string              `json:"apiKey"`
+	Description        *string             `json:"description,omitempty"`
+	KeyId              string              `json:"keyId"`
+	OrganizationId     string              `json:"organizationId"`
 
 	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
 	RoleId OrganizationApiKeyRoleId `json:"roleId"`
@@ -1366,6 +1593,21 @@ type DeleteRegionRequest struct {
 // DeleteRegionResponse defines model for DeleteRegionResponse.
 type DeleteRegionResponse = RegionDescription
 
+// DeleteRoleBindingRequest defines model for DeleteRoleBindingRequest.
+type DeleteRoleBindingRequest struct {
+	// ExpectedRevision Opaque revision of one binding, from ListRoleBindings or a previous PutRoleBinding. A stale revision is rejected with 409. A subject with no binding has a revision too, so a create can be conditional.
+	ExpectedRevision *string `json:"expectedRevision,omitempty"`
+
+	// Scope Where the roles apply: the caller's organization, or one account of it. `ENVIRONMENT` is reserved for a future version.
+	Scope RoleBindingScope `json:"scope"`
+
+	// Subject Who holds the roles: a user, a directory group, or every member of the organization (`ORGANIZATION_MEMBERS`, ACCOUNT scope only).
+	Subject RoleBindingSubject `json:"subject"`
+}
+
+// DeleteRoleBindingResponse defines model for DeleteRoleBindingResponse.
+type DeleteRoleBindingResponse = map[string]interface{}
+
 // DeleteWebhookRequest defines model for DeleteWebhookRequest.
 type DeleteWebhookRequest struct {
 	EnvironmentId string `json:"environmentId"`
@@ -1405,6 +1647,9 @@ type DescribeAccountResponse struct {
 		Region        string                                    `json:"region"`
 		TierId        DescribeAccountResponseEnvironmentsTierId `json:"tierId"`
 	} `json:"environments"`
+
+	// Experiments Experimental features that are on for this account. Only enabled experiments are listed.
+	Experiments  map[string]bool `json:"experiments"`
 	Subscription *struct {
 		CurrentPeriodEnd   float32                                   `json:"currentPeriodEnd"`
 		CurrentPeriodStart float32                                   `json:"currentPeriodStart"`
@@ -1429,10 +1674,13 @@ type DescribeApiKeyRequest struct {
 
 // DescribeApiKeyResponse defines model for DescribeApiKeyResponse.
 type DescribeApiKeyResponse struct {
-	AccountId     string  `json:"accountId"`
-	Description   *string `json:"description,omitempty"`
-	EnvironmentId string  `json:"environmentId"`
-	KeyId         string  `json:"keyId"`
+	AccountId string `json:"accountId"`
+
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
+	EnvironmentId      string              `json:"environmentId"`
+	KeyId              string              `json:"keyId"`
 
 	// RoleId Role identifier for an environment-scoped API key.
 	RoleId RoleId                      `json:"roleId"`
@@ -1650,9 +1898,12 @@ type ListAccountApiKeysRequest = map[string]interface{}
 // ListAccountApiKeysResponse defines model for ListAccountApiKeysResponse.
 type ListAccountApiKeysResponse struct {
 	ApiKeys []struct {
-		AccountId   string  `json:"accountId"`
-		Description *string `json:"description,omitempty"`
-		KeyId       string  `json:"keyId"`
+		AccountId string `json:"accountId"`
+
+		// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+		AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+		Description        *string             `json:"description,omitempty"`
+		KeyId              string              `json:"keyId"`
 
 		// RoleId Role identifier for an account-scoped management API key.
 		RoleId AccountApiKeyRoleId                    `json:"roleId"`
@@ -1772,10 +2023,12 @@ type ListOrganizationApiKeysResponse struct {
 
 // ListOrganizationApiKeysResponseApiKeys0 defines model for ListOrganizationApiKeysResponse.ApiKeys.0.
 type ListOrganizationApiKeysResponseApiKeys0 struct {
-	Description    *string                                            `json:"description,omitempty"`
-	IndexStatus    ListOrganizationApiKeysResponseApiKeys0IndexStatus `json:"indexStatus"`
-	KeyId          string                                             `json:"keyId"`
-	OrganizationId string                                             `json:"organizationId"`
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs                                `json:"allowedSourceCidrs,omitempty"`
+	Description        *string                                            `json:"description,omitempty"`
+	IndexStatus        ListOrganizationApiKeysResponseApiKeys0IndexStatus `json:"indexStatus"`
+	KeyId              string                                             `json:"keyId"`
+	OrganizationId     string                                             `json:"organizationId"`
 
 	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
 	RoleId OrganizationApiKeyRoleId                     `json:"roleId"`
@@ -1908,6 +2161,20 @@ type ListRegionsResponse struct {
 	} `json:"regions"`
 }
 
+// ListRoleBindingsRequest defines model for ListRoleBindingsRequest.
+type ListRoleBindingsRequest struct {
+	// Scope Where the roles apply: the caller's organization, or one account of it. `ENVIRONMENT` is reserved for a future version.
+	Scope RoleBindingScope `json:"scope"`
+
+	// Subject Only the binding of this subject.
+	Subject *RoleBindingSubject `json:"subject,omitempty"`
+}
+
+// ListRoleBindingsResponse defines model for ListRoleBindingsResponse.
+type ListRoleBindingsResponse struct {
+	Items []RoleBindingEntry `json:"items"`
+}
+
 // ListWebhooksRequest defines model for ListWebhooksRequest.
 type ListWebhooksRequest struct {
 	EnvironmentId string `json:"environmentId"`
@@ -1954,7 +2221,7 @@ type PreconditionFailedError struct {
 	Message string  `json:"message"`
 }
 
-// PublicAccountRoleId Account-level role identifier. Built-in role IDs include `restate/AccountAdmin` and `restate/AccountReadOnly`. The `restate/*` prefix is reserved for Restate-supplied built-in roles; customer-defined role IDs must use a non-reserved namespace.
+// PublicAccountRoleId Account-level role identifier. Built-in role IDs include `restate/AccountAdmin`, `restate/AccountOperator` and `restate/AccountReadOnly`. The `restate/*` prefix is reserved for Restate-supplied built-in roles; customer-defined role IDs must use a non-reserved namespace.
 type PublicAccountRoleId = string
 
 // PublicGroupStatus Lifecycle status of a directory group.
@@ -1962,6 +2229,9 @@ type PublicGroupStatus string
 
 // PublicOrganizationRoleId Organization-level role identifier. Built-in role IDs include `restate/OrganizationOwner` and `restate/OrganizationViewer`. The `restate/*` prefix is reserved for Restate-supplied built-in roles; customer-defined role IDs must use a non-reserved namespace.
 type PublicOrganizationRoleId = string
+
+// PublicRoleId Role identifier. Account roles (`restate/AccountAdmin`, `restate/AccountReadOnly`) are valid at ACCOUNT and ORGANIZATION scope; at ORGANIZATION scope they apply on every account of the organization. Organization roles (`restate/OrganizationOwner`, `restate/OrganizationViewer`) are valid at ORGANIZATION scope only.
+type PublicRoleId = string
 
 // PutAccountGroupRoleBindingRequest defines model for PutAccountGroupRoleBindingRequest.
 type PutAccountGroupRoleBindingRequest struct {
@@ -2021,6 +2291,26 @@ type PutOrganizationUserRoleBindingResponse struct {
 	UserId string                     `json:"userId"`
 }
 
+// PutRoleBindingRequest defines model for PutRoleBindingRequest.
+type PutRoleBindingRequest struct {
+	// ExpectedRevision Opaque revision of one binding, from ListRoleBindings or a previous PutRoleBinding. A stale revision is rejected with 409. A subject with no binding has a revision too, so a create can be conditional.
+	ExpectedRevision *string `json:"expectedRevision,omitempty"`
+
+	// Roles Replaces every role the subject holds at the scope.
+	Roles []PublicRoleId `json:"roles"`
+
+	// Scope Where the roles apply: the caller's organization, or one account of it. `ENVIRONMENT` is reserved for a future version.
+	Scope RoleBindingScope `json:"scope"`
+
+	// Subject Who holds the roles: a user, a directory group, or every member of the organization (`ORGANIZATION_MEMBERS`, ACCOUNT scope only).
+	Subject RoleBindingSubject `json:"subject"`
+}
+
+// PutRoleBindingResponse defines model for PutRoleBindingResponse.
+type PutRoleBindingResponse struct {
+	Binding RoleBindingEntry `json:"binding"`
+}
+
 // RegionAccess AWS: who may reach the region's entry point, as SetRegionAccess last set it.
 type RegionAccess struct {
 	// EntrySourceCidrs AWS: the IPv4 networks that may reach the region's load balancer directly, such as 203.0.113.0/24. Each must be a network address with no host bits set, at most 10 in all. Leave it out to admit every address. An empty list admits no client directly, so the region is reached only through PrivateLink. Restate's control plane is never admitted by this list.
@@ -2066,8 +2356,11 @@ type RegionDescription struct {
 	Infrastructure struct {
 		MachineType *string `json:"machineType,omitempty"`
 	} `json:"infrastructure"`
-	Name     string   `json:"name"`
-	RegionId RegionId `json:"regionId"`
+
+	// KubernetesApi AWS regions you built: whether the Kubernetes API of the region's cluster is private. Absent while it has never been changed, which leaves its public endpoint on.
+	KubernetesApi *RegionKubernetesApi `json:"kubernetesApi,omitempty"`
+	Name          string               `json:"name"`
+	RegionId      RegionId             `json:"regionId"`
 
 	// RequiredAction Present while the region waits for you.
 	RequiredAction *struct {
@@ -2210,6 +2503,18 @@ type RegionGrantStatusReason string
 
 // RegionId defines model for RegionId.
 type RegionId = string
+
+// RegionKubernetesApi AWS: whether the Kubernetes API of the region's cluster is private. Restate changes it on request.
+type RegionKubernetesApi struct {
+	// Pending The API is going private, and its public endpoint stays on until Restate has confirmed its private route.
+	Pending *RegionKubernetesApiPending `json:"pending,omitempty"`
+
+	// Private Whether Restate has made the Kubernetes API of the region's cluster private, so it has no public endpoint.
+	Private bool `json:"private"`
+}
+
+// RegionKubernetesApiPending The API is going private, and its public endpoint stays on until Restate has confirmed its private route.
+type RegionKubernetesApiPending bool
 
 // RegionSetup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region set up with an installer in your project; new ones can no longer be created.
 type RegionSetup string
@@ -2354,6 +2659,116 @@ type ReserveByocRegionResponse struct {
 	RegionId string `json:"regionId"`
 }
 
+// RoleBindingEntry defines model for RoleBindingEntry.
+type RoleBindingEntry struct {
+	// InheritedFrom Present when an ACCOUNT-scope listing inherited this entry from an organization-wide account role binding. The binding lives at the organization's scope, which `scope` names; `roles` are the account roles it grants on this account. Change it at ORGANIZATION scope, with a revision from a listing there.
+	InheritedFrom *struct {
+		Kind           RoleBindingEntryInheritedFromKind `json:"kind"`
+		OrganizationId string                            `json:"organizationId"`
+	} `json:"inheritedFrom,omitempty"`
+
+	// Revision Opaque revision for `expectedRevision`. Absent on inherited entries: their binding lives at the organization's scope, and its revision comes from a ListRoleBindings call with that scope.
+	Revision *string        `json:"revision,omitempty"`
+	Roles    []PublicRoleId `json:"roles"`
+
+	// Scope Where the roles apply: the caller's organization, or one account of it. `ENVIRONMENT` is reserved for a future version.
+	Scope   RoleBindingScope         `json:"scope"`
+	Subject RoleBindingEntry_Subject `json:"subject"`
+}
+
+// RoleBindingEntryInheritedFromKind defines model for RoleBindingEntry.InheritedFrom.Kind.
+type RoleBindingEntryInheritedFromKind string
+
+// RoleBindingEntrySubject0 defines model for RoleBindingEntry.Subject.0.
+type RoleBindingEntrySubject0 struct {
+	Email  *string                      `json:"email,omitempty"`
+	Kind   RoleBindingEntrySubject0Kind `json:"kind"`
+	UserId string                       `json:"userId"`
+}
+
+// RoleBindingEntrySubject0Kind defines model for RoleBindingEntry.Subject.0.Kind.
+type RoleBindingEntrySubject0Kind string
+
+// RoleBindingEntrySubject1 defines model for RoleBindingEntry.Subject.1.
+type RoleBindingEntrySubject1 struct {
+	GroupId string                       `json:"groupId"`
+	Kind    RoleBindingEntrySubject1Kind `json:"kind"`
+	Name    *string                      `json:"name,omitempty"`
+
+	// Status Lifecycle status of a directory group.
+	Status *PublicGroupStatus `json:"status,omitempty"`
+}
+
+// RoleBindingEntrySubject1Kind defines model for RoleBindingEntry.Subject.1.Kind.
+type RoleBindingEntrySubject1Kind string
+
+// RoleBindingEntrySubject2 defines model for RoleBindingEntry.Subject.2.
+type RoleBindingEntrySubject2 struct {
+	Kind RoleBindingEntrySubject2Kind `json:"kind"`
+}
+
+// RoleBindingEntrySubject2Kind defines model for RoleBindingEntry.Subject.2.Kind.
+type RoleBindingEntrySubject2Kind string
+
+// RoleBindingEntry_Subject defines model for RoleBindingEntry.Subject.
+type RoleBindingEntry_Subject struct {
+	union json.RawMessage
+}
+
+// RoleBindingScope Where the roles apply: the caller's organization, or one account of it. `ENVIRONMENT` is reserved for a future version.
+type RoleBindingScope struct {
+	union json.RawMessage
+}
+
+// RoleBindingScope0 defines model for RoleBindingScope.0.
+type RoleBindingScope0 struct {
+	Kind           RoleBindingScope0Kind `json:"kind"`
+	OrganizationId string                `json:"organizationId"`
+}
+
+// RoleBindingScope0Kind defines model for RoleBindingScope.0.Kind.
+type RoleBindingScope0Kind string
+
+// RoleBindingScope1 defines model for RoleBindingScope.1.
+type RoleBindingScope1 struct {
+	AccountId string                `json:"accountId"`
+	Kind      RoleBindingScope1Kind `json:"kind"`
+}
+
+// RoleBindingScope1Kind defines model for RoleBindingScope.1.Kind.
+type RoleBindingScope1Kind string
+
+// RoleBindingSubject Who holds the roles: a user, a directory group, or every member of the organization (`ORGANIZATION_MEMBERS`, ACCOUNT scope only).
+type RoleBindingSubject struct {
+	union json.RawMessage
+}
+
+// RoleBindingSubject0 defines model for RoleBindingSubject.0.
+type RoleBindingSubject0 struct {
+	Kind   RoleBindingSubject0Kind `json:"kind"`
+	UserId string                  `json:"userId"`
+}
+
+// RoleBindingSubject0Kind defines model for RoleBindingSubject.0.Kind.
+type RoleBindingSubject0Kind string
+
+// RoleBindingSubject1 defines model for RoleBindingSubject.1.
+type RoleBindingSubject1 struct {
+	GroupId string                  `json:"groupId"`
+	Kind    RoleBindingSubject1Kind `json:"kind"`
+}
+
+// RoleBindingSubject1Kind defines model for RoleBindingSubject.1.Kind.
+type RoleBindingSubject1Kind string
+
+// RoleBindingSubject2 defines model for RoleBindingSubject.2.
+type RoleBindingSubject2 struct {
+	Kind RoleBindingSubject2Kind `json:"kind"`
+}
+
+// RoleBindingSubject2Kind defines model for RoleBindingSubject.2.Kind.
+type RoleBindingSubject2Kind string
+
 // RoleId Role identifier for an environment-scoped API key.
 type RoleId string
 
@@ -2425,6 +2840,30 @@ type UnauthorizedError struct {
 	Message string  `json:"message"`
 }
 
+// UpdateAccountApiKeyRequest defines model for UpdateAccountApiKeyRequest.
+type UpdateAccountApiKeyRequest struct {
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs AllowedSourceCidrs `json:"allowedSourceCidrs"`
+	KeyId              string             `json:"keyId"`
+}
+
+// UpdateAccountApiKeyResponse defines model for UpdateAccountApiKeyResponse.
+type UpdateAccountApiKeyResponse struct {
+	AccountId string `json:"accountId"`
+
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
+	KeyId              string              `json:"keyId"`
+
+	// RoleId Role identifier for an account-scoped management API key.
+	RoleId AccountApiKeyRoleId              `json:"roleId"`
+	State  UpdateAccountApiKeyResponseState `json:"state"`
+}
+
+// UpdateAccountApiKeyResponseState defines model for UpdateAccountApiKeyResponse.State.
+type UpdateAccountApiKeyResponseState string
+
 // UpdateAccountRequest defines model for UpdateAccountRequest.
 type UpdateAccountRequest struct {
 	AccountId string  `json:"accountId"`
@@ -2442,6 +2881,32 @@ type UpdateAccountResponse struct {
 
 // UpdateAccountResponseOwnershipType defines model for UpdateAccountResponse.OwnershipType.
 type UpdateAccountResponseOwnershipType string
+
+// UpdateApiKeyRequest defines model for UpdateApiKeyRequest.
+type UpdateApiKeyRequest struct {
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs AllowedSourceCidrs `json:"allowedSourceCidrs"`
+	EnvironmentId      string             `json:"environmentId"`
+	KeyId              string             `json:"keyId"`
+}
+
+// UpdateApiKeyResponse defines model for UpdateApiKeyResponse.
+type UpdateApiKeyResponse struct {
+	AccountId string `json:"accountId"`
+
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
+	EnvironmentId      string              `json:"environmentId"`
+	KeyId              string              `json:"keyId"`
+
+	// RoleId Role identifier for an environment-scoped API key.
+	RoleId RoleId                    `json:"roleId"`
+	State  UpdateApiKeyResponseState `json:"state"`
+}
+
+// UpdateApiKeyResponseState defines model for UpdateApiKeyResponse.State.
+type UpdateApiKeyResponseState string
 
 // UpdateEnvironmentRequest defines model for UpdateEnvironmentRequest.
 type UpdateEnvironmentRequest struct {
@@ -2473,6 +2938,29 @@ type UpdateEnvironmentTierResponse struct {
 	CheckoutUrl *string `json:"checkoutUrl,omitempty"`
 }
 
+// UpdateOrganizationApiKeyRequest defines model for UpdateOrganizationApiKeyRequest.
+type UpdateOrganizationApiKeyRequest struct {
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs AllowedSourceCidrs `json:"allowedSourceCidrs"`
+	KeyId              string             `json:"keyId"`
+}
+
+// UpdateOrganizationApiKeyResponse defines model for UpdateOrganizationApiKeyResponse.
+type UpdateOrganizationApiKeyResponse struct {
+	// AllowedSourceCidrs IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare address means a single host. Requests that use the key from any other address are refused with 403. Absent means the key is unrestricted. Entries are returned in canonical form, sorted. On update this is the complete list: an empty list removes the restriction. A change that widens the list reaches ingress within about 30 seconds. A change that narrows it, or restricts an unrestricted key, applies when the data plane's cached copy of the key expires, which takes up to an hour. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
+	Description        *string             `json:"description,omitempty"`
+	KeyId              string              `json:"keyId"`
+	OrganizationId     string              `json:"organizationId"`
+
+	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+	RoleId OrganizationApiKeyRoleId              `json:"roleId"`
+	State  UpdateOrganizationApiKeyResponseState `json:"state"`
+}
+
+// UpdateOrganizationApiKeyResponseState defines model for UpdateOrganizationApiKeyResponse.State.
+type UpdateOrganizationApiKeyResponseState string
+
 // WebhookMode How the webhook delivers a request to its handler, fixed at creation. async: the sender gets 202 as soon as Restate accepts the invocation, and never sees the handler's result. sync: the request waits for the handler, for up to 30 seconds, and the sender gets the handler's response (504 if it takes longer).
 type WebhookMode string
 
@@ -2495,10 +2983,17 @@ type DeleteAccountJSONRequestBody = DeleteAccountRequest
 type DeleteOrganizationApiKeyJSONRequestBody = DeleteOrganizationApiKeyRequest
 
 // DeleteOrganizationGroupRoleBindingJSONRequestBody defines body for DeleteOrganizationGroupRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type DeleteOrganizationGroupRoleBindingJSONRequestBody = DeleteOrganizationGroupRoleBindingRequest
 
 // DeleteOrganizationUserRoleBindingJSONRequestBody defines body for DeleteOrganizationUserRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type DeleteOrganizationUserRoleBindingJSONRequestBody = DeleteOrganizationUserRoleBindingRequest
+
+// DeleteRoleBindingJSONRequestBody defines body for DeleteRoleBinding for application/json ContentType.
+type DeleteRoleBindingJSONRequestBody = DeleteRoleBindingRequest
 
 // GetUserIdentityJSONRequestBody defines body for GetUserIdentity for application/json ContentType.
 type GetUserIdentityJSONRequestBody = GetUserIdentityRequest
@@ -2519,19 +3014,34 @@ type ListOrganizationGroupMembersJSONRequestBody = ListOrganizationGroupMembersR
 type ListOrganizationGroupsJSONRequestBody = ListOrganizationGroupsRequest
 
 // ListOrganizationRoleBindingsJSONRequestBody defines body for ListOrganizationRoleBindings for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type ListOrganizationRoleBindingsJSONRequestBody = ListOrganizationRoleBindingsRequest
 
 // ListOrganizationUsersJSONRequestBody defines body for ListOrganizationUsers for application/json ContentType.
 type ListOrganizationUsersJSONRequestBody = ListOrganizationUsersRequest
 
+// ListRoleBindingsJSONRequestBody defines body for ListRoleBindings for application/json ContentType.
+type ListRoleBindingsJSONRequestBody = ListRoleBindingsRequest
+
 // PutOrganizationGroupRoleBindingJSONRequestBody defines body for PutOrganizationGroupRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type PutOrganizationGroupRoleBindingJSONRequestBody = PutOrganizationGroupRoleBindingRequest
 
 // PutOrganizationUserRoleBindingJSONRequestBody defines body for PutOrganizationUserRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type PutOrganizationUserRoleBindingJSONRequestBody = PutOrganizationUserRoleBindingRequest
+
+// PutRoleBindingJSONRequestBody defines body for PutRoleBinding for application/json ContentType.
+type PutRoleBindingJSONRequestBody = PutRoleBindingRequest
 
 // UpdateAccountJSONRequestBody defines body for UpdateAccount for application/json ContentType.
 type UpdateAccountJSONRequestBody = UpdateAccountRequest
+
+// UpdateOrganizationApiKeyJSONRequestBody defines body for UpdateOrganizationApiKey for application/json ContentType.
+type UpdateOrganizationApiKeyJSONRequestBody = UpdateOrganizationApiKeyRequest
 
 // AddAccountSecondaryOwnerJSONRequestBody defines body for AddAccountSecondaryOwner for application/json ContentType.
 type AddAccountSecondaryOwnerJSONRequestBody = AddAccountSecondaryOwnerRequest
@@ -2567,9 +3077,13 @@ type CreateWebhookJSONRequestBody = CreateWebhookRequest
 type DeleteAccountApiKeyJSONRequestBody = DeleteAccountApiKeyRequest
 
 // DeleteAccountGroupRoleBindingJSONRequestBody defines body for DeleteAccountGroupRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type DeleteAccountGroupRoleBindingJSONRequestBody = DeleteAccountGroupRoleBindingRequest
 
 // DeleteAccountUserRoleBindingJSONRequestBody defines body for DeleteAccountUserRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type DeleteAccountUserRoleBindingJSONRequestBody = DeleteAccountUserRoleBindingRequest
 
 // DeleteApiKeyJSONRequestBody defines body for DeleteApiKey for application/json ContentType.
@@ -2579,6 +3093,8 @@ type DeleteApiKeyJSONRequestBody = DeleteApiKeyRequest
 type DeleteByokRegionJSONRequestBody = DeleteByokRegionRequest
 
 // DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody defines body for DeleteDefaultOrganizationMembersRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody = DeleteDefaultOrganizationMembersRoleBindingRequest
 
 // DeleteRegionJSONRequestBody defines body for DeleteRegion for application/json ContentType.
@@ -2627,6 +3143,8 @@ type GetAccountUsageJSONRequestBody = GetAccountUsageRequest
 type ListAccountApiKeysJSONRequestBody = ListAccountApiKeysRequest
 
 // ListAccountRoleBindingsJSONRequestBody defines body for ListAccountRoleBindings for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type ListAccountRoleBindingsJSONRequestBody = ListAccountRoleBindingsRequest
 
 // ListAccountSecondaryOwnersJSONRequestBody defines body for ListAccountSecondaryOwners for application/json ContentType.
@@ -2648,12 +3166,18 @@ type ListRegionsJSONRequestBody = ListRegionsRequest
 type ListWebhooksJSONRequestBody = ListWebhooksRequest
 
 // PutAccountGroupRoleBindingJSONRequestBody defines body for PutAccountGroupRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type PutAccountGroupRoleBindingJSONRequestBody = PutAccountGroupRoleBindingRequest
 
 // PutAccountUserRoleBindingJSONRequestBody defines body for PutAccountUserRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type PutAccountUserRoleBindingJSONRequestBody = PutAccountUserRoleBindingRequest
 
 // PutDefaultOrganizationMembersRoleBindingJSONRequestBody defines body for PutDefaultOrganizationMembersRoleBinding for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type PutDefaultOrganizationMembersRoleBindingJSONRequestBody = PutDefaultOrganizationMembersRoleBindingRequest
 
 // RegisterByocRegionJSONRequestBody defines body for RegisterByocRegion for application/json ContentType.
@@ -2670,6 +3194,12 @@ type SetRegionAccessJSONRequestBody = SetRegionAccessRequest
 
 // SetRegionGrantJSONRequestBody defines body for SetRegionGrant for application/json ContentType.
 type SetRegionGrantJSONRequestBody = SetRegionGrantRequest
+
+// UpdateAccountApiKeyJSONRequestBody defines body for UpdateAccountApiKey for application/json ContentType.
+type UpdateAccountApiKeyJSONRequestBody = UpdateAccountApiKeyRequest
+
+// UpdateApiKeyJSONRequestBody defines body for UpdateApiKey for application/json ContentType.
+type UpdateApiKeyJSONRequestBody = UpdateApiKeyRequest
 
 // UpdateEnvironmentJSONRequestBody defines body for UpdateEnvironment for application/json ContentType.
 type UpdateEnvironmentJSONRequestBody = UpdateEnvironmentRequest
@@ -3085,6 +3615,244 @@ func (t *ListOrganizationRoleBindingsResponse_Items_Item) UnmarshalJSON(b []byte
 	return err
 }
 
+// AsRoleBindingEntrySubject0 returns the union data inside the RoleBindingEntry_Subject as a RoleBindingEntrySubject0
+func (t RoleBindingEntry_Subject) AsRoleBindingEntrySubject0() (RoleBindingEntrySubject0, error) {
+	var body RoleBindingEntrySubject0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingEntrySubject0 overwrites any union data inside the RoleBindingEntry_Subject as the provided RoleBindingEntrySubject0
+func (t *RoleBindingEntry_Subject) FromRoleBindingEntrySubject0(v RoleBindingEntrySubject0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingEntrySubject0 performs a merge with any union data inside the RoleBindingEntry_Subject, using the provided RoleBindingEntrySubject0
+func (t *RoleBindingEntry_Subject) MergeRoleBindingEntrySubject0(v RoleBindingEntrySubject0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRoleBindingEntrySubject1 returns the union data inside the RoleBindingEntry_Subject as a RoleBindingEntrySubject1
+func (t RoleBindingEntry_Subject) AsRoleBindingEntrySubject1() (RoleBindingEntrySubject1, error) {
+	var body RoleBindingEntrySubject1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingEntrySubject1 overwrites any union data inside the RoleBindingEntry_Subject as the provided RoleBindingEntrySubject1
+func (t *RoleBindingEntry_Subject) FromRoleBindingEntrySubject1(v RoleBindingEntrySubject1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingEntrySubject1 performs a merge with any union data inside the RoleBindingEntry_Subject, using the provided RoleBindingEntrySubject1
+func (t *RoleBindingEntry_Subject) MergeRoleBindingEntrySubject1(v RoleBindingEntrySubject1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRoleBindingEntrySubject2 returns the union data inside the RoleBindingEntry_Subject as a RoleBindingEntrySubject2
+func (t RoleBindingEntry_Subject) AsRoleBindingEntrySubject2() (RoleBindingEntrySubject2, error) {
+	var body RoleBindingEntrySubject2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingEntrySubject2 overwrites any union data inside the RoleBindingEntry_Subject as the provided RoleBindingEntrySubject2
+func (t *RoleBindingEntry_Subject) FromRoleBindingEntrySubject2(v RoleBindingEntrySubject2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingEntrySubject2 performs a merge with any union data inside the RoleBindingEntry_Subject, using the provided RoleBindingEntrySubject2
+func (t *RoleBindingEntry_Subject) MergeRoleBindingEntrySubject2(v RoleBindingEntrySubject2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoleBindingEntry_Subject) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoleBindingEntry_Subject) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsRoleBindingScope0 returns the union data inside the RoleBindingScope as a RoleBindingScope0
+func (t RoleBindingScope) AsRoleBindingScope0() (RoleBindingScope0, error) {
+	var body RoleBindingScope0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingScope0 overwrites any union data inside the RoleBindingScope as the provided RoleBindingScope0
+func (t *RoleBindingScope) FromRoleBindingScope0(v RoleBindingScope0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingScope0 performs a merge with any union data inside the RoleBindingScope, using the provided RoleBindingScope0
+func (t *RoleBindingScope) MergeRoleBindingScope0(v RoleBindingScope0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRoleBindingScope1 returns the union data inside the RoleBindingScope as a RoleBindingScope1
+func (t RoleBindingScope) AsRoleBindingScope1() (RoleBindingScope1, error) {
+	var body RoleBindingScope1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingScope1 overwrites any union data inside the RoleBindingScope as the provided RoleBindingScope1
+func (t *RoleBindingScope) FromRoleBindingScope1(v RoleBindingScope1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingScope1 performs a merge with any union data inside the RoleBindingScope, using the provided RoleBindingScope1
+func (t *RoleBindingScope) MergeRoleBindingScope1(v RoleBindingScope1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoleBindingScope) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoleBindingScope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsRoleBindingSubject0 returns the union data inside the RoleBindingSubject as a RoleBindingSubject0
+func (t RoleBindingSubject) AsRoleBindingSubject0() (RoleBindingSubject0, error) {
+	var body RoleBindingSubject0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingSubject0 overwrites any union data inside the RoleBindingSubject as the provided RoleBindingSubject0
+func (t *RoleBindingSubject) FromRoleBindingSubject0(v RoleBindingSubject0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingSubject0 performs a merge with any union data inside the RoleBindingSubject, using the provided RoleBindingSubject0
+func (t *RoleBindingSubject) MergeRoleBindingSubject0(v RoleBindingSubject0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRoleBindingSubject1 returns the union data inside the RoleBindingSubject as a RoleBindingSubject1
+func (t RoleBindingSubject) AsRoleBindingSubject1() (RoleBindingSubject1, error) {
+	var body RoleBindingSubject1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingSubject1 overwrites any union data inside the RoleBindingSubject as the provided RoleBindingSubject1
+func (t *RoleBindingSubject) FromRoleBindingSubject1(v RoleBindingSubject1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingSubject1 performs a merge with any union data inside the RoleBindingSubject, using the provided RoleBindingSubject1
+func (t *RoleBindingSubject) MergeRoleBindingSubject1(v RoleBindingSubject1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRoleBindingSubject2 returns the union data inside the RoleBindingSubject as a RoleBindingSubject2
+func (t RoleBindingSubject) AsRoleBindingSubject2() (RoleBindingSubject2, error) {
+	var body RoleBindingSubject2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoleBindingSubject2 overwrites any union data inside the RoleBindingSubject as the provided RoleBindingSubject2
+func (t *RoleBindingSubject) FromRoleBindingSubject2(v RoleBindingSubject2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRoleBindingSubject2 performs a merge with any union data inside the RoleBindingSubject, using the provided RoleBindingSubject2
+func (t *RoleBindingSubject) MergeRoleBindingSubject2(v RoleBindingSubject2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoleBindingSubject) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoleBindingSubject) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
 
@@ -3231,31 +3999,65 @@ type ClientInterface interface {
 
 	// DeleteOrganizationGroupRoleBindingWithBody Remove the org-level role binding for a directory group
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationGroupRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteOrganizationGroupRoleBinding Remove the org-level role binding for a directory group
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationGroupRoleBinding(ctx context.Context, body DeleteOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteOrganizationUserRoleBindingWithBody Remove the org-level role binding for a user
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationUserRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteOrganizationUserRoleBinding Remove the org-level role binding for a user
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationUserRoleBinding(ctx context.Context, body DeleteOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteRoleBindingWithBody Remove every role of a user, group or the organization's members at a scope
+	//
+	// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+	DeleteRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteRoleBinding Remove every role of a user, group or the organization's members at a scope
+	//
+	// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+	DeleteRoleBinding(ctx context.Context, body DeleteRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetUserIdentityWithBody Retrieve the current user's identity
 	//
@@ -3343,16 +4145,24 @@ type ClientInterface interface {
 
 	// ListOrganizationRoleBindingsWithBody List all role bindings (users and groups) at organization scope
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListOrganizationRoleBindingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOrganizationRoleBindings List all role bindings (users and groups) at organization scope
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListOrganizationRoleBindings(ctx context.Context, body ListOrganizationRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOrganizationUsersWithBody List all users in the current user's organization with their roles
@@ -3369,33 +4179,85 @@ type ClientInterface interface {
 	// Corresponds with POST /ListOrganizationUsers (the `ListOrganizationUsers` operationId).
 	ListOrganizationUsers(ctx context.Context, body ListOrganizationUsersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListRoleBindingsWithBody List the role bindings at an organization or account scope
+	//
+	// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+	ListRoleBindingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListRoleBindings List the role bindings at an organization or account scope
+	//
+	// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+	ListRoleBindings(ctx context.Context, body ListRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PutOrganizationGroupRoleBindingWithBody Set the org-level role binding for a directory group
+	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationGroupRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutOrganizationGroupRoleBinding Set the org-level role binding for a directory group
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationGroupRoleBinding(ctx context.Context, body PutOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutOrganizationUserRoleBindingWithBody Set the org-level role binding for a user
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationUserRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutOrganizationUserRoleBinding Set the org-level role binding for a user
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationUserRoleBinding(ctx context.Context, body PutOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutRoleBindingWithBody Set the roles of a user, group or the organization's members at an organization or account scope
+	//
+	// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+	PutRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutRoleBinding Set the roles of a user, group or the organization's members at an organization or account scope
+	//
+	// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+	PutRoleBinding(ctx context.Context, body PutRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateAccountWithBody Update account details
 	//
@@ -3410,6 +4272,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /UpdateAccount (the `UpdateAccount` operationId).
 	UpdateAccount(ctx context.Context, body UpdateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateOrganizationApiKeyWithBody Set, change or clear the source CIDR list of an organization-scoped API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+	UpdateOrganizationApiKeyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateOrganizationApiKey Set, change or clear the source CIDR list of an organization-scoped API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+	UpdateOrganizationApiKey(ctx context.Context, body UpdateOrganizationApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddAccountSecondaryOwnerWithBody Add a secondary owning user to an account
 	//
@@ -3579,30 +4459,46 @@ type ClientInterface interface {
 
 	// DeleteAccountGroupRoleBindingWithBody Remove the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountGroupRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteAccountGroupRoleBinding Remove the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountGroupRoleBinding(ctx context.Context, accountId AccountId, body DeleteAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteAccountUserRoleBindingWithBody Remove the role binding for a user on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountUserRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteAccountUserRoleBinding Remove the role binding for a user on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountUserRoleBinding(ctx context.Context, accountId AccountId, body DeleteAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteApiKeyWithBody Delete the specified API key
@@ -3639,16 +4535,24 @@ type ClientInterface interface {
 
 	// DeleteDefaultOrganizationMembersRoleBindingWithBody Remove the default account roles for organization members
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteDefaultOrganizationMembersRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteDefaultOrganizationMembersRoleBinding Remove the default account roles for organization members
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteDefaultOrganizationMembersRoleBinding(ctx context.Context, accountId AccountId, body DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteRegionWithBody Delete a GRANT region. Call again until it answers; remove its own grant only after that, and a region grant once no region uses it
@@ -3867,16 +4771,24 @@ type ClientInterface interface {
 
 	// ListAccountRoleBindingsWithBody List all role bindings (users and groups) on this organization account
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAccountRoleBindingsWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListAccountRoleBindings List all role bindings (users and groups) on this organization account
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAccountRoleBindings(ctx context.Context, accountId AccountId, body ListAccountRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListAccountSecondaryOwnersWithBody List an account's secondary owners
@@ -3965,44 +4877,68 @@ type ClientInterface interface {
 
 	// PutAccountGroupRoleBindingWithBody Set the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountGroupRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutAccountGroupRoleBinding Set the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountGroupRoleBinding(ctx context.Context, accountId AccountId, body PutAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutAccountUserRoleBindingWithBody Set the role binding for a user on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountUserRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutAccountUserRoleBinding Set the role binding for a user on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountUserRoleBinding(ctx context.Context, accountId AccountId, body PutAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutDefaultOrganizationMembersRoleBindingWithBody Set the default account roles for organization members
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutDefaultOrganizationMembersRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PutDefaultOrganizationMembersRoleBinding Set the default account roles for organization members
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutDefaultOrganizationMembersRoleBinding(ctx context.Context, accountId AccountId, body PutDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RegisterByocRegionWithBody Register a BYOC region built with restate-byoc
@@ -4078,6 +5014,42 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /{accountId}/SetRegionGrant (the `SetRegionGrant` operationId).
 	SetRegionGrant(ctx context.Context, accountId AccountId, body SetRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAccountApiKeyWithBody Set, change or clear the source CIDR list of an account-scoped management API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+	UpdateAccountApiKeyWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAccountApiKey Set, change or clear the source CIDR list of an account-scoped management API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+	UpdateAccountApiKey(ctx context.Context, accountId AccountId, body UpdateAccountApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateApiKeyWithBody Set, change or clear the source CIDR list of an API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+	UpdateApiKeyWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateApiKey Set, change or clear the source CIDR list of an API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+	UpdateApiKey(ctx context.Context, accountId AccountId, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateEnvironmentWithBody Update environment details
 	//
@@ -4280,9 +5252,12 @@ func (c *Client) DeleteOrganizationApiKey(ctx context.Context, body DeleteOrgani
 
 // DeleteOrganizationGroupRoleBindingWithBody Remove the org-level role binding for a directory group
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteOrganizationGroupRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationGroupRoleBindingRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4297,9 +5272,12 @@ func (c *Client) DeleteOrganizationGroupRoleBindingWithBody(ctx context.Context,
 
 // DeleteOrganizationGroupRoleBinding Remove the org-level role binding for a directory group
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteOrganizationGroupRoleBinding(ctx context.Context, body DeleteOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationGroupRoleBindingRequest(c.Server, body)
 	if err != nil {
@@ -4314,9 +5292,12 @@ func (c *Client) DeleteOrganizationGroupRoleBinding(ctx context.Context, body De
 
 // DeleteOrganizationUserRoleBindingWithBody Remove the org-level role binding for a user
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteOrganizationUserRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationUserRoleBindingRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4331,11 +5312,52 @@ func (c *Client) DeleteOrganizationUserRoleBindingWithBody(ctx context.Context, 
 
 // DeleteOrganizationUserRoleBinding Remove the org-level role binding for a user
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteOrganizationUserRoleBinding(ctx context.Context, body DeleteOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationUserRoleBindingRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteRoleBindingWithBody Remove every role of a user, group or the organization's members at a scope
+//
+// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+func (c *Client) DeleteRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteRoleBindingRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteRoleBinding Remove every role of a user, group or the organization's members at a scope
+//
+// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+func (c *Client) DeleteRoleBinding(ctx context.Context, body DeleteRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteRoleBindingRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4552,9 +5574,12 @@ func (c *Client) ListOrganizationGroups(ctx context.Context, body ListOrganizati
 
 // ListOrganizationRoleBindingsWithBody List all role bindings (users and groups) at organization scope
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListOrganizationRoleBindingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListOrganizationRoleBindingsRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4569,9 +5594,12 @@ func (c *Client) ListOrganizationRoleBindingsWithBody(ctx context.Context, conte
 
 // ListOrganizationRoleBindings List all role bindings (users and groups) at organization scope
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListOrganizationRoleBindings(ctx context.Context, body ListOrganizationRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListOrganizationRoleBindingsRequest(c.Server, body)
 	if err != nil {
@@ -4618,11 +5646,52 @@ func (c *Client) ListOrganizationUsers(ctx context.Context, body ListOrganizatio
 	return c.Client.Do(req)
 }
 
+// ListRoleBindingsWithBody List the role bindings at an organization or account scope
+//
+// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+func (c *Client) ListRoleBindingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRoleBindingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListRoleBindings List the role bindings at an organization or account scope
+//
+// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+func (c *Client) ListRoleBindings(ctx context.Context, body ListRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRoleBindingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PutOrganizationGroupRoleBindingWithBody Set the org-level role binding for a directory group
+//
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutOrganizationGroupRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutOrganizationGroupRoleBindingRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4637,9 +5706,12 @@ func (c *Client) PutOrganizationGroupRoleBindingWithBody(ctx context.Context, co
 
 // PutOrganizationGroupRoleBinding Set the org-level role binding for a directory group
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutOrganizationGroupRoleBinding(ctx context.Context, body PutOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutOrganizationGroupRoleBindingRequest(c.Server, body)
 	if err != nil {
@@ -4654,9 +5726,12 @@ func (c *Client) PutOrganizationGroupRoleBinding(ctx context.Context, body PutOr
 
 // PutOrganizationUserRoleBindingWithBody Set the org-level role binding for a user
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutOrganizationUserRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutOrganizationUserRoleBindingRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4671,11 +5746,52 @@ func (c *Client) PutOrganizationUserRoleBindingWithBody(ctx context.Context, con
 
 // PutOrganizationUserRoleBinding Set the org-level role binding for a user
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutOrganizationUserRoleBinding(ctx context.Context, body PutOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutOrganizationUserRoleBindingRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutRoleBindingWithBody Set the roles of a user, group or the organization's members at an organization or account scope
+//
+// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+func (c *Client) PutRoleBindingWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutRoleBindingRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutRoleBinding Set the roles of a user, group or the organization's members at an organization or account scope
+//
+// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+func (c *Client) PutRoleBinding(ctx context.Context, body PutRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutRoleBindingRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4710,6 +5826,44 @@ func (c *Client) UpdateAccountWithBody(ctx context.Context, contentType string, 
 // Corresponds with POST /UpdateAccount (the `UpdateAccount` operationId).
 func (c *Client) UpdateAccount(ctx context.Context, body UpdateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAccountRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateOrganizationApiKeyWithBody Set, change or clear the source CIDR list of an organization-scoped API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+func (c *Client) UpdateOrganizationApiKeyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationApiKeyRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateOrganizationApiKey Set, change or clear the source CIDR list of an organization-scoped API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+func (c *Client) UpdateOrganizationApiKey(ctx context.Context, body UpdateOrganizationApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationApiKeyRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5108,9 +6262,12 @@ func (c *Client) DeleteAccountApiKey(ctx context.Context, accountId AccountId, b
 
 // DeleteAccountGroupRoleBindingWithBody Remove the role binding for a directory group on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteAccountGroupRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAccountGroupRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -5125,9 +6282,12 @@ func (c *Client) DeleteAccountGroupRoleBindingWithBody(ctx context.Context, acco
 
 // DeleteAccountGroupRoleBinding Remove the role binding for a directory group on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteAccountGroupRoleBinding(ctx context.Context, accountId AccountId, body DeleteAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAccountGroupRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -5142,9 +6302,12 @@ func (c *Client) DeleteAccountGroupRoleBinding(ctx context.Context, accountId Ac
 
 // DeleteAccountUserRoleBindingWithBody Remove the role binding for a user on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteAccountUserRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAccountUserRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -5159,9 +6322,12 @@ func (c *Client) DeleteAccountUserRoleBindingWithBody(ctx context.Context, accou
 
 // DeleteAccountUserRoleBinding Remove the role binding for a user on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteAccountUserRoleBinding(ctx context.Context, accountId AccountId, body DeleteAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAccountUserRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -5248,9 +6414,12 @@ func (c *Client) DeleteByokRegion(ctx context.Context, accountId AccountId, body
 
 // DeleteDefaultOrganizationMembersRoleBindingWithBody Remove the default account roles for organization members
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteDefaultOrganizationMembersRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteDefaultOrganizationMembersRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -5265,9 +6434,12 @@ func (c *Client) DeleteDefaultOrganizationMembersRoleBindingWithBody(ctx context
 
 // DeleteDefaultOrganizationMembersRoleBinding Remove the default account roles for organization members
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) DeleteDefaultOrganizationMembersRoleBinding(ctx context.Context, accountId AccountId, body DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteDefaultOrganizationMembersRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -5796,9 +6968,12 @@ func (c *Client) ListAccountApiKeys(ctx context.Context, accountId AccountId, bo
 
 // ListAccountRoleBindingsWithBody List all role bindings (users and groups) on this organization account
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListAccountRoleBindingsWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListAccountRoleBindingsRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -5813,9 +6988,12 @@ func (c *Client) ListAccountRoleBindingsWithBody(ctx context.Context, accountId 
 
 // ListAccountRoleBindings List all role bindings (users and groups) on this organization account
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListAccountRoleBindings(ctx context.Context, accountId AccountId, body ListAccountRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListAccountRoleBindingsRequest(c.Server, accountId, body)
 	if err != nil {
@@ -6034,9 +7212,12 @@ func (c *Client) ListWebhooks(ctx context.Context, accountId AccountId, body Lis
 
 // PutAccountGroupRoleBindingWithBody Set the role binding for a directory group on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutAccountGroupRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutAccountGroupRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -6051,9 +7232,12 @@ func (c *Client) PutAccountGroupRoleBindingWithBody(ctx context.Context, account
 
 // PutAccountGroupRoleBinding Set the role binding for a directory group on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutAccountGroupRoleBinding(ctx context.Context, accountId AccountId, body PutAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutAccountGroupRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -6068,9 +7252,12 @@ func (c *Client) PutAccountGroupRoleBinding(ctx context.Context, accountId Accou
 
 // PutAccountUserRoleBindingWithBody Set the role binding for a user on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutAccountUserRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutAccountUserRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -6085,9 +7272,12 @@ func (c *Client) PutAccountUserRoleBindingWithBody(ctx context.Context, accountI
 
 // PutAccountUserRoleBinding Set the role binding for a user on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutAccountUserRoleBinding(ctx context.Context, accountId AccountId, body PutAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutAccountUserRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -6102,9 +7292,12 @@ func (c *Client) PutAccountUserRoleBinding(ctx context.Context, accountId Accoun
 
 // PutDefaultOrganizationMembersRoleBindingWithBody Set the default account roles for organization members
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutDefaultOrganizationMembersRoleBindingWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutDefaultOrganizationMembersRoleBindingRequestWithBody(c.Server, accountId, contentType, body)
 	if err != nil {
@@ -6119,9 +7312,12 @@ func (c *Client) PutDefaultOrganizationMembersRoleBindingWithBody(ctx context.Co
 
 // PutDefaultOrganizationMembersRoleBinding Set the default account roles for organization members
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) PutDefaultOrganizationMembersRoleBinding(ctx context.Context, accountId AccountId, body PutDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutDefaultOrganizationMembersRoleBindingRequest(c.Server, accountId, body)
 	if err != nil {
@@ -6298,6 +7494,82 @@ func (c *Client) SetRegionGrantWithBody(ctx context.Context, accountId AccountId
 // Corresponds with POST /{accountId}/SetRegionGrant (the `SetRegionGrant` operationId).
 func (c *Client) SetRegionGrant(ctx context.Context, accountId AccountId, body SetRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetRegionGrantRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAccountApiKeyWithBody Set, change or clear the source CIDR list of an account-scoped management API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+func (c *Client) UpdateAccountApiKeyWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAccountApiKeyRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAccountApiKey Set, change or clear the source CIDR list of an account-scoped management API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+func (c *Client) UpdateAccountApiKey(ctx context.Context, accountId AccountId, body UpdateAccountApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAccountApiKeyRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateApiKeyWithBody Set, change or clear the source CIDR list of an API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+func (c *Client) UpdateApiKeyWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateApiKeyRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateApiKey Set, change or clear the source CIDR list of an API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+func (c *Client) UpdateApiKey(ctx context.Context, accountId AccountId, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateApiKeyRequest(c.Server, accountId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6656,6 +7928,46 @@ func NewDeleteOrganizationUserRoleBindingRequestWithBody(server string, contentT
 	return req, nil
 }
 
+// NewDeleteRoleBindingRequest calls the generic DeleteRoleBinding builder with application/json body
+func NewDeleteRoleBindingRequest(server string, body DeleteRoleBindingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeleteRoleBindingRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewDeleteRoleBindingRequestWithBody constructs an http.Request for the DeleteRoleBinding method, with any body, and a specified content type
+func NewDeleteRoleBindingRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/DeleteRoleBinding")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetUserIdentityRequest calls the generic GetUserIdentity builder with application/json body
 func NewGetUserIdentityRequest(server string, body GetUserIdentityJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -6976,6 +8288,46 @@ func NewListOrganizationUsersRequestWithBody(server string, contentType string, 
 	return req, nil
 }
 
+// NewListRoleBindingsRequest calls the generic ListRoleBindings builder with application/json body
+func NewListRoleBindingsRequest(server string, body ListRoleBindingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewListRoleBindingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewListRoleBindingsRequestWithBody constructs an http.Request for the ListRoleBindings method, with any body, and a specified content type
+func NewListRoleBindingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/ListRoleBindings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPutOrganizationGroupRoleBindingRequest calls the generic PutOrganizationGroupRoleBinding builder with application/json body
 func NewPutOrganizationGroupRoleBindingRequest(server string, body PutOrganizationGroupRoleBindingJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -7056,6 +8408,46 @@ func NewPutOrganizationUserRoleBindingRequestWithBody(server string, contentType
 	return req, nil
 }
 
+// NewPutRoleBindingRequest calls the generic PutRoleBinding builder with application/json body
+func NewPutRoleBindingRequest(server string, body PutRoleBindingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutRoleBindingRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutRoleBindingRequestWithBody constructs an http.Request for the PutRoleBinding method, with any body, and a specified content type
+func NewPutRoleBindingRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/PutRoleBinding")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUpdateAccountRequest calls the generic UpdateAccount builder with application/json body
 func NewUpdateAccountRequest(server string, body UpdateAccountJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -7077,6 +8469,46 @@ func NewUpdateAccountRequestWithBody(server string, contentType string, body io.
 	}
 
 	operationPath := fmt.Sprintf("/UpdateAccount")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateOrganizationApiKeyRequest calls the generic UpdateOrganizationApiKey builder with application/json body
+func NewUpdateOrganizationApiKeyRequest(server string, body UpdateOrganizationApiKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateOrganizationApiKeyRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUpdateOrganizationApiKeyRequestWithBody constructs an http.Request for the UpdateOrganizationApiKey method, with any body, and a specified content type
+func NewUpdateOrganizationApiKeyRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/UpdateOrganizationApiKey")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -9258,6 +10690,100 @@ func NewSetRegionGrantRequestWithBody(server string, accountId AccountId, conten
 	return req, nil
 }
 
+// NewUpdateAccountApiKeyRequest calls the generic UpdateAccountApiKey builder with application/json body
+func NewUpdateAccountApiKeyRequest(server string, accountId AccountId, body UpdateAccountApiKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAccountApiKeyRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewUpdateAccountApiKeyRequestWithBody constructs an http.Request for the UpdateAccountApiKey method, with any body, and a specified content type
+func NewUpdateAccountApiKeyRequestWithBody(server string, accountId AccountId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "accountId", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/%s/UpdateAccountApiKey", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateApiKeyRequest calls the generic UpdateApiKey builder with application/json body
+func NewUpdateApiKeyRequest(server string, accountId AccountId, body UpdateApiKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateApiKeyRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewUpdateApiKeyRequestWithBody constructs an http.Request for the UpdateApiKey method, with any body, and a specified content type
+func NewUpdateApiKeyRequestWithBody(server string, accountId AccountId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "accountId", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/%s/UpdateApiKey", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUpdateEnvironmentRequest calls the generic UpdateEnvironment builder with application/json body
 func NewUpdateEnvironmentRequest(server string, accountId AccountId, body UpdateEnvironmentJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -9468,31 +10994,65 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteOrganizationGroupRoleBindingWithBodyWithResponse Remove the org-level role binding for a directory group
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationGroupRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteOrganizationGroupRoleBindingHTTPResult, error)
 
 	// DeleteOrganizationGroupRoleBindingWithResponse Remove the org-level role binding for a directory group
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationGroupRoleBindingWithResponse(ctx context.Context, body DeleteOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteOrganizationGroupRoleBindingHTTPResult, error)
 
 	// DeleteOrganizationUserRoleBindingWithBodyWithResponse Remove the org-level role binding for a user
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationUserRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteOrganizationUserRoleBindingHTTPResult, error)
 
 	// DeleteOrganizationUserRoleBindingWithResponse Remove the org-level role binding for a user
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteOrganizationUserRoleBindingWithResponse(ctx context.Context, body DeleteOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteOrganizationUserRoleBindingHTTPResult, error)
+
+	// DeleteRoleBindingWithBodyWithResponse Remove every role of a user, group or the organization's members at a scope
+	//
+	// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+	DeleteRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteRoleBindingHTTPResult, error)
+
+	// DeleteRoleBindingWithResponse Remove every role of a user, group or the organization's members at a scope
+	//
+	// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+	DeleteRoleBindingWithResponse(ctx context.Context, body DeleteRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteRoleBindingHTTPResult, error)
 
 	// GetUserIdentityWithBodyWithResponse Retrieve the current user's identity
 	//
@@ -9580,16 +11140,24 @@ type ClientWithResponsesInterface interface {
 
 	// ListOrganizationRoleBindingsWithBodyWithResponse List all role bindings (users and groups) at organization scope
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListOrganizationRoleBindingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListOrganizationRoleBindingsHTTPResult, error)
 
 	// ListOrganizationRoleBindingsWithResponse List all role bindings (users and groups) at organization scope
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListOrganizationRoleBindingsWithResponse(ctx context.Context, body ListOrganizationRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListOrganizationRoleBindingsHTTPResult, error)
 
 	// ListOrganizationUsersWithBodyWithResponse List all users in the current user's organization with their roles
@@ -9606,33 +11174,85 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /ListOrganizationUsers (the `ListOrganizationUsers` operationId).
 	ListOrganizationUsersWithResponse(ctx context.Context, body ListOrganizationUsersJSONRequestBody, reqEditors ...RequestEditorFn) (*ListOrganizationUsersHTTPResult, error)
 
+	// ListRoleBindingsWithBodyWithResponse List the role bindings at an organization or account scope
+	//
+	// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+	ListRoleBindingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListRoleBindingsHTTPResult, error)
+
+	// ListRoleBindingsWithResponse List the role bindings at an organization or account scope
+	//
+	// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+	ListRoleBindingsWithResponse(ctx context.Context, body ListRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListRoleBindingsHTTPResult, error)
+
 	// PutOrganizationGroupRoleBindingWithBodyWithResponse Set the org-level role binding for a directory group
+	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationGroupRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutOrganizationGroupRoleBindingHTTPResult, error)
 
 	// PutOrganizationGroupRoleBindingWithResponse Set the org-level role binding for a directory group
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationGroupRoleBindingWithResponse(ctx context.Context, body PutOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOrganizationGroupRoleBindingHTTPResult, error)
 
 	// PutOrganizationUserRoleBindingWithBodyWithResponse Set the org-level role binding for a user
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationUserRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutOrganizationUserRoleBindingHTTPResult, error)
 
 	// PutOrganizationUserRoleBindingWithResponse Set the org-level role binding for a user
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutOrganizationUserRoleBindingWithResponse(ctx context.Context, body PutOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOrganizationUserRoleBindingHTTPResult, error)
+
+	// PutRoleBindingWithBodyWithResponse Set the roles of a user, group or the organization's members at an organization or account scope
+	//
+	// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+	PutRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRoleBindingHTTPResult, error)
+
+	// PutRoleBindingWithResponse Set the roles of a user, group or the organization's members at an organization or account scope
+	//
+	// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+	PutRoleBindingWithResponse(ctx context.Context, body PutRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRoleBindingHTTPResult, error)
 
 	// UpdateAccountWithBodyWithResponse Update account details
 	//
@@ -9647,6 +11267,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /UpdateAccount (the `UpdateAccount` operationId).
 	UpdateAccountWithResponse(ctx context.Context, body UpdateAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountHTTPResult, error)
+
+	// UpdateOrganizationApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an organization-scoped API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+	UpdateOrganizationApiKeyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationApiKeyHTTPResult, error)
+
+	// UpdateOrganizationApiKeyWithResponse Set, change or clear the source CIDR list of an organization-scoped API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+	UpdateOrganizationApiKeyWithResponse(ctx context.Context, body UpdateOrganizationApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationApiKeyHTTPResult, error)
 
 	// AddAccountSecondaryOwnerWithBodyWithResponse Add a secondary owning user to an account
 	//
@@ -9816,30 +11454,46 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAccountGroupRoleBindingWithBodyWithResponse Remove the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountGroupRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAccountGroupRoleBindingHTTPResult, error)
 
 	// DeleteAccountGroupRoleBindingWithResponse Remove the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountGroupRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAccountGroupRoleBindingHTTPResult, error)
 
 	// DeleteAccountUserRoleBindingWithBodyWithResponse Remove the role binding for a user on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountUserRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAccountUserRoleBindingHTTPResult, error)
 
 	// DeleteAccountUserRoleBindingWithResponse Remove the role binding for a user on an organization account
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteAccountUserRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAccountUserRoleBindingHTTPResult, error)
 
 	// DeleteApiKeyWithBodyWithResponse Delete the specified API key
@@ -9876,16 +11530,24 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteDefaultOrganizationMembersRoleBindingWithBodyWithResponse Remove the default account roles for organization members
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteDefaultOrganizationMembersRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDefaultOrganizationMembersRoleBindingHTTPResult, error)
 
 	// DeleteDefaultOrganizationMembersRoleBindingWithResponse Remove the default account roles for organization members
 	//
+	// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DeleteDefaultOrganizationMembersRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDefaultOrganizationMembersRoleBindingHTTPResult, error)
 
 	// DeleteRegionWithBodyWithResponse Delete a GRANT region. Call again until it answers; remove its own grant only after that, and a region grant once no region uses it
@@ -10104,16 +11766,24 @@ type ClientWithResponsesInterface interface {
 
 	// ListAccountRoleBindingsWithBodyWithResponse List all role bindings (users and groups) on this organization account
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAccountRoleBindingsWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListAccountRoleBindingsHTTPResult, error)
 
 	// ListAccountRoleBindingsWithResponse List all role bindings (users and groups) on this organization account
 	//
+	// Deprecated: use `ListRoleBindings`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAccountRoleBindingsWithResponse(ctx context.Context, accountId AccountId, body ListAccountRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListAccountRoleBindingsHTTPResult, error)
 
 	// ListAccountSecondaryOwnersWithBodyWithResponse List an account's secondary owners
@@ -10202,44 +11872,68 @@ type ClientWithResponsesInterface interface {
 
 	// PutAccountGroupRoleBindingWithBodyWithResponse Set the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountGroupRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutAccountGroupRoleBindingHTTPResult, error)
 
 	// PutAccountGroupRoleBindingWithResponse Set the role binding for a directory group on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountGroupRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutAccountGroupRoleBindingHTTPResult, error)
 
 	// PutAccountUserRoleBindingWithBodyWithResponse Set the role binding for a user on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountUserRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutAccountUserRoleBindingHTTPResult, error)
 
 	// PutAccountUserRoleBindingWithResponse Set the role binding for a user on an organization account
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutAccountUserRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutAccountUserRoleBindingHTTPResult, error)
 
 	// PutDefaultOrganizationMembersRoleBindingWithBodyWithResponse Set the default account roles for organization members
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutDefaultOrganizationMembersRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutDefaultOrganizationMembersRoleBindingHTTPResult, error)
 
 	// PutDefaultOrganizationMembersRoleBindingWithResponse Set the default account roles for organization members
 	//
+	// Deprecated: use `PutRoleBinding`. This operation keeps working.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	PutDefaultOrganizationMembersRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutDefaultOrganizationMembersRoleBindingHTTPResult, error)
 
 	// RegisterByocRegionWithBodyWithResponse Register a BYOC region built with restate-byoc
@@ -10315,6 +12009,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /{accountId}/SetRegionGrant (the `SetRegionGrant` operationId).
 	SetRegionGrantWithResponse(ctx context.Context, accountId AccountId, body SetRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRegionGrantHTTPResult, error)
+
+	// UpdateAccountApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an account-scoped management API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+	UpdateAccountApiKeyWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAccountApiKeyHTTPResult, error)
+
+	// UpdateAccountApiKeyWithResponse Set, change or clear the source CIDR list of an account-scoped management API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+	UpdateAccountApiKeyWithResponse(ctx context.Context, accountId AccountId, body UpdateAccountApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountApiKeyHTTPResult, error)
+
+	// UpdateApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+	UpdateApiKeyWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateApiKeyHTTPResult, error)
+
+	// UpdateApiKeyWithResponse Set, change or clear the source CIDR list of an API key
+	//
+	// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+	UpdateApiKeyWithResponse(ctx context.Context, accountId AccountId, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateApiKeyHTTPResult, error)
 
 	// UpdateEnvironmentWithBodyWithResponse Update environment details
 	//
@@ -10773,6 +12503,89 @@ func (r DeleteOrganizationUserRoleBindingHTTPResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DeleteOrganizationUserRoleBindingHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteRoleBindingHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeleteRoleBindingResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON200() *DeleteRoleBindingResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON403() *ForbiddenError {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON409() *ConflictError {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteRoleBindingHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteRoleBindingHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteRoleBindingHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteRoleBindingHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteRoleBindingHTTPResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11275,6 +13088,82 @@ func (r ListOrganizationUsersHTTPResult) ContentType() string {
 	return ""
 }
 
+type ListRoleBindingsHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ListRoleBindingsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON200() *ListRoleBindingsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON403() *ForbiddenError {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListRoleBindingsHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListRoleBindingsHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListRoleBindingsHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListRoleBindingsHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListRoleBindingsHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PutOrganizationGroupRoleBindingHTTPResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11399,6 +13288,89 @@ func (r PutOrganizationUserRoleBindingHTTPResult) ContentType() string {
 	return ""
 }
 
+type PutRoleBindingHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PutRoleBindingResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON200() *PutRoleBindingResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON403() *ForbiddenError {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON409() *ConflictError {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PutRoleBindingHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r PutRoleBindingHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutRoleBindingHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutRoleBindingHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutRoleBindingHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateAccountHTTPResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11455,6 +13427,75 @@ func (r UpdateAccountHTTPResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAccountHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateOrganizationApiKeyHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateOrganizationApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateOrganizationApiKeyHTTPResult) GetJSON200() *UpdateOrganizationApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateOrganizationApiKeyHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateOrganizationApiKeyHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateOrganizationApiKeyHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateOrganizationApiKeyHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateOrganizationApiKeyHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateOrganizationApiKeyHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateOrganizationApiKeyHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateOrganizationApiKeyHTTPResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11829,6 +13870,10 @@ type CreateEnvironmentHTTPResult struct {
 	JSON400 *ClientError
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *UnauthorizedError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *PreconditionFailedError
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ServerInternalError
 }
@@ -11846,6 +13891,16 @@ func (r CreateEnvironmentHTTPResult) GetJSON400() *ClientError {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r CreateEnvironmentHTTPResult) GetJSON401() *UnauthorizedError {
 	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateEnvironmentHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r CreateEnvironmentHTTPResult) GetJSON412() *PreconditionFailedError {
+	return r.JSON412
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -14607,6 +16662,144 @@ func (r SetRegionGrantHTTPResult) ContentType() string {
 	return ""
 }
 
+type UpdateAccountApiKeyHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateAccountApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAccountApiKeyHTTPResult) GetJSON200() *UpdateAccountApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAccountApiKeyHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateAccountApiKeyHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAccountApiKeyHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateAccountApiKeyHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAccountApiKeyHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAccountApiKeyHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAccountApiKeyHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAccountApiKeyHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateApiKeyHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateApiKeyResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateApiKeyHTTPResult) GetJSON200() *UpdateApiKeyResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateApiKeyHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateApiKeyHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateApiKeyHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateApiKeyHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateApiKeyHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateApiKeyHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateApiKeyHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateApiKeyHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateEnvironmentHTTPResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -14863,9 +17056,13 @@ func (c *ClientWithResponses) DeleteOrganizationApiKeyWithResponse(ctx context.C
 
 // DeleteOrganizationGroupRoleBindingWithBodyWithResponse Remove the org-level role binding for a directory group
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteOrganizationGroupRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteOrganizationGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteOrganizationGroupRoleBindingWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -14876,9 +17073,12 @@ func (c *ClientWithResponses) DeleteOrganizationGroupRoleBindingWithBodyWithResp
 
 // DeleteOrganizationGroupRoleBindingWithResponse Remove the org-level role binding for a directory group
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /DeleteOrganizationGroupRoleBinding (the `DeleteOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteOrganizationGroupRoleBindingWithResponse(ctx context.Context, body DeleteOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteOrganizationGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteOrganizationGroupRoleBinding(ctx, body, reqEditors...)
 	if err != nil {
@@ -14889,9 +17089,13 @@ func (c *ClientWithResponses) DeleteOrganizationGroupRoleBindingWithResponse(ctx
 
 // DeleteOrganizationUserRoleBindingWithBodyWithResponse Remove the org-level role binding for a user
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteOrganizationUserRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteOrganizationUserRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteOrganizationUserRoleBindingWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -14902,15 +17106,48 @@ func (c *ClientWithResponses) DeleteOrganizationUserRoleBindingWithBodyWithRespo
 
 // DeleteOrganizationUserRoleBindingWithResponse Remove the org-level role binding for a user
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /DeleteOrganizationUserRoleBinding (the `DeleteOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteOrganizationUserRoleBindingWithResponse(ctx context.Context, body DeleteOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteOrganizationUserRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteOrganizationUserRoleBinding(ctx, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseDeleteOrganizationUserRoleBindingHTTPResult(rsp)
+}
+
+// DeleteRoleBindingWithBodyWithResponse Remove every role of a user, group or the organization's members at a scope
+//
+// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+func (c *ClientWithResponses) DeleteRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteRoleBindingHTTPResult, error) {
+	rsp, err := c.DeleteRoleBindingWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteRoleBindingHTTPResult(rsp)
+}
+
+// DeleteRoleBindingWithResponse Remove every role of a user, group or the organization's members at a scope
+//
+// Does nothing when the subject has no roles at the scope. Requires an organization owner.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /DeleteRoleBinding (the `DeleteRoleBinding` operationId).
+func (c *ClientWithResponses) DeleteRoleBindingWithResponse(ctx context.Context, body DeleteRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteRoleBindingHTTPResult, error) {
+	rsp, err := c.DeleteRoleBinding(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteRoleBindingHTTPResult(rsp)
 }
 
 // GetUserIdentityWithBodyWithResponse Retrieve the current user's identity
@@ -15071,9 +17308,13 @@ func (c *ClientWithResponses) ListOrganizationGroupsWithResponse(ctx context.Con
 
 // ListOrganizationRoleBindingsWithBodyWithResponse List all role bindings (users and groups) at organization scope
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListOrganizationRoleBindingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListOrganizationRoleBindingsHTTPResult, error) {
 	rsp, err := c.ListOrganizationRoleBindingsWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -15084,9 +17325,12 @@ func (c *ClientWithResponses) ListOrganizationRoleBindingsWithBodyWithResponse(c
 
 // ListOrganizationRoleBindingsWithResponse List all role bindings (users and groups) at organization scope
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /ListOrganizationRoleBindings (the `ListOrganizationRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListOrganizationRoleBindingsWithResponse(ctx context.Context, body ListOrganizationRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListOrganizationRoleBindingsHTTPResult, error) {
 	rsp, err := c.ListOrganizationRoleBindings(ctx, body, reqEditors...)
 	if err != nil {
@@ -15121,11 +17365,45 @@ func (c *ClientWithResponses) ListOrganizationUsersWithResponse(ctx context.Cont
 	return ParseListOrganizationUsersHTTPResult(rsp)
 }
 
+// ListRoleBindingsWithBodyWithResponse List the role bindings at an organization or account scope
+//
+// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+func (c *ClientWithResponses) ListRoleBindingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListRoleBindingsHTTPResult, error) {
+	rsp, err := c.ListRoleBindingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRoleBindingsHTTPResult(rsp)
+}
+
+// ListRoleBindingsWithResponse List the role bindings at an organization or account scope
+//
+// With `subject`, returns that subject's binding, with no roles and a revision when it has none, so a create can be conditional.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /ListRoleBindings (the `ListRoleBindings` operationId).
+func (c *ClientWithResponses) ListRoleBindingsWithResponse(ctx context.Context, body ListRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListRoleBindingsHTTPResult, error) {
+	rsp, err := c.ListRoleBindings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRoleBindingsHTTPResult(rsp)
+}
+
 // PutOrganizationGroupRoleBindingWithBodyWithResponse Set the org-level role binding for a directory group
+//
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutOrganizationGroupRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutOrganizationGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.PutOrganizationGroupRoleBindingWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -15136,9 +17414,12 @@ func (c *ClientWithResponses) PutOrganizationGroupRoleBindingWithBodyWithRespons
 
 // PutOrganizationGroupRoleBindingWithResponse Set the org-level role binding for a directory group
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /PutOrganizationGroupRoleBinding (the `PutOrganizationGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutOrganizationGroupRoleBindingWithResponse(ctx context.Context, body PutOrganizationGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOrganizationGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.PutOrganizationGroupRoleBinding(ctx, body, reqEditors...)
 	if err != nil {
@@ -15149,9 +17430,13 @@ func (c *ClientWithResponses) PutOrganizationGroupRoleBindingWithResponse(ctx co
 
 // PutOrganizationUserRoleBindingWithBodyWithResponse Set the org-level role binding for a user
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutOrganizationUserRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutOrganizationUserRoleBindingHTTPResult, error) {
 	rsp, err := c.PutOrganizationUserRoleBindingWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -15162,15 +17447,48 @@ func (c *ClientWithResponses) PutOrganizationUserRoleBindingWithBodyWithResponse
 
 // PutOrganizationUserRoleBindingWithResponse Set the org-level role binding for a user
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /PutOrganizationUserRoleBinding (the `PutOrganizationUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutOrganizationUserRoleBindingWithResponse(ctx context.Context, body PutOrganizationUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOrganizationUserRoleBindingHTTPResult, error) {
 	rsp, err := c.PutOrganizationUserRoleBinding(ctx, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParsePutOrganizationUserRoleBindingHTTPResult(rsp)
+}
+
+// PutRoleBindingWithBodyWithResponse Set the roles of a user, group or the organization's members at an organization or account scope
+//
+// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+func (c *ClientWithResponses) PutRoleBindingWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRoleBindingHTTPResult, error) {
+	rsp, err := c.PutRoleBindingWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutRoleBindingHTTPResult(rsp)
+}
+
+// PutRoleBindingWithResponse Set the roles of a user, group or the organization's members at an organization or account scope
+//
+// Replaces every role the subject holds at the scope. Account roles bound at ORGANIZATION scope apply on every account of the organization; they are refused until that is available. Requires an organization owner.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /PutRoleBinding (the `PutRoleBinding` operationId).
+func (c *ClientWithResponses) PutRoleBindingWithResponse(ctx context.Context, body PutRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRoleBindingHTTPResult, error) {
+	rsp, err := c.PutRoleBinding(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutRoleBindingHTTPResult(rsp)
 }
 
 // UpdateAccountWithBodyWithResponse Update account details
@@ -15197,6 +17515,36 @@ func (c *ClientWithResponses) UpdateAccountWithResponse(ctx context.Context, bod
 		return nil, err
 	}
 	return ParseUpdateAccountHTTPResult(rsp)
+}
+
+// UpdateOrganizationApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an organization-scoped API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+func (c *ClientWithResponses) UpdateOrganizationApiKeyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateOrganizationApiKeyWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationApiKeyHTTPResult(rsp)
+}
+
+// UpdateOrganizationApiKeyWithResponse Set, change or clear the source CIDR list of an organization-scoped API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /UpdateOrganizationApiKey (the `UpdateOrganizationApiKey` operationId).
+func (c *ClientWithResponses) UpdateOrganizationApiKeyWithResponse(ctx context.Context, body UpdateOrganizationApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateOrganizationApiKey(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationApiKeyHTTPResult(rsp)
 }
 
 // AddAccountSecondaryOwnerWithBodyWithResponse Add a secondary owning user to an account
@@ -15499,9 +17847,13 @@ func (c *ClientWithResponses) DeleteAccountApiKeyWithResponse(ctx context.Contex
 
 // DeleteAccountGroupRoleBindingWithBodyWithResponse Remove the role binding for a directory group on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteAccountGroupRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAccountGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteAccountGroupRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -15512,9 +17864,12 @@ func (c *ClientWithResponses) DeleteAccountGroupRoleBindingWithBodyWithResponse(
 
 // DeleteAccountGroupRoleBindingWithResponse Remove the role binding for a directory group on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteAccountGroupRoleBinding (the `DeleteAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteAccountGroupRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAccountGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteAccountGroupRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -15525,9 +17880,13 @@ func (c *ClientWithResponses) DeleteAccountGroupRoleBindingWithResponse(ctx cont
 
 // DeleteAccountUserRoleBindingWithBodyWithResponse Remove the role binding for a user on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteAccountUserRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAccountUserRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteAccountUserRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -15538,9 +17897,12 @@ func (c *ClientWithResponses) DeleteAccountUserRoleBindingWithBodyWithResponse(c
 
 // DeleteAccountUserRoleBindingWithResponse Remove the role binding for a user on an organization account
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteAccountUserRoleBinding (the `DeleteAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteAccountUserRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAccountUserRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteAccountUserRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -15607,9 +17969,13 @@ func (c *ClientWithResponses) DeleteByokRegionWithResponse(ctx context.Context, 
 
 // DeleteDefaultOrganizationMembersRoleBindingWithBodyWithResponse Remove the default account roles for organization members
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteDefaultOrganizationMembersRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteDefaultOrganizationMembersRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteDefaultOrganizationMembersRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -15620,9 +17986,12 @@ func (c *ClientWithResponses) DeleteDefaultOrganizationMembersRoleBindingWithBod
 
 // DeleteDefaultOrganizationMembersRoleBindingWithResponse Remove the default account roles for organization members
 //
+// Deprecated: use `DeleteRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/DeleteDefaultOrganizationMembersRoleBinding (the `DeleteDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) DeleteDefaultOrganizationMembersRoleBindingWithResponse(ctx context.Context, accountId AccountId, body DeleteDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteDefaultOrganizationMembersRoleBindingHTTPResult, error) {
 	rsp, err := c.DeleteDefaultOrganizationMembersRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -16027,9 +18396,13 @@ func (c *ClientWithResponses) ListAccountApiKeysWithResponse(ctx context.Context
 
 // ListAccountRoleBindingsWithBodyWithResponse List all role bindings (users and groups) on this organization account
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListAccountRoleBindingsWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListAccountRoleBindingsHTTPResult, error) {
 	rsp, err := c.ListAccountRoleBindingsWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -16040,9 +18413,12 @@ func (c *ClientWithResponses) ListAccountRoleBindingsWithBodyWithResponse(ctx co
 
 // ListAccountRoleBindingsWithResponse List all role bindings (users and groups) on this organization account
 //
+// Deprecated: use `ListRoleBindings`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/ListAccountRoleBindings (the `ListAccountRoleBindings` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListAccountRoleBindingsWithResponse(ctx context.Context, accountId AccountId, body ListAccountRoleBindingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ListAccountRoleBindingsHTTPResult, error) {
 	rsp, err := c.ListAccountRoleBindings(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -16209,9 +18585,13 @@ func (c *ClientWithResponses) ListWebhooksWithResponse(ctx context.Context, acco
 
 // PutAccountGroupRoleBindingWithBodyWithResponse Set the role binding for a directory group on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutAccountGroupRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutAccountGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.PutAccountGroupRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -16222,9 +18602,12 @@ func (c *ClientWithResponses) PutAccountGroupRoleBindingWithBodyWithResponse(ctx
 
 // PutAccountGroupRoleBindingWithResponse Set the role binding for a directory group on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutAccountGroupRoleBinding (the `PutAccountGroupRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutAccountGroupRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutAccountGroupRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutAccountGroupRoleBindingHTTPResult, error) {
 	rsp, err := c.PutAccountGroupRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -16235,9 +18618,13 @@ func (c *ClientWithResponses) PutAccountGroupRoleBindingWithResponse(ctx context
 
 // PutAccountUserRoleBindingWithBodyWithResponse Set the role binding for a user on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutAccountUserRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutAccountUserRoleBindingHTTPResult, error) {
 	rsp, err := c.PutAccountUserRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -16248,9 +18635,12 @@ func (c *ClientWithResponses) PutAccountUserRoleBindingWithBodyWithResponse(ctx 
 
 // PutAccountUserRoleBindingWithResponse Set the role binding for a user on an organization account
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutAccountUserRoleBinding (the `PutAccountUserRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutAccountUserRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutAccountUserRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutAccountUserRoleBindingHTTPResult, error) {
 	rsp, err := c.PutAccountUserRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -16261,9 +18651,13 @@ func (c *ClientWithResponses) PutAccountUserRoleBindingWithResponse(ctx context.
 
 // PutDefaultOrganizationMembersRoleBindingWithBodyWithResponse Set the default account roles for organization members
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutDefaultOrganizationMembersRoleBindingWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutDefaultOrganizationMembersRoleBindingHTTPResult, error) {
 	rsp, err := c.PutDefaultOrganizationMembersRoleBindingWithBody(ctx, accountId, contentType, body, reqEditors...)
 	if err != nil {
@@ -16274,9 +18668,12 @@ func (c *ClientWithResponses) PutDefaultOrganizationMembersRoleBindingWithBodyWi
 
 // PutDefaultOrganizationMembersRoleBindingWithResponse Set the default account roles for organization members
 //
+// Deprecated: use `PutRoleBinding`. This operation keeps working.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/PutDefaultOrganizationMembersRoleBinding (the `PutDefaultOrganizationMembersRoleBinding` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) PutDefaultOrganizationMembersRoleBindingWithResponse(ctx context.Context, accountId AccountId, body PutDefaultOrganizationMembersRoleBindingJSONRequestBody, reqEditors ...RequestEditorFn) (*PutDefaultOrganizationMembersRoleBindingHTTPResult, error) {
 	rsp, err := c.PutDefaultOrganizationMembersRoleBinding(ctx, accountId, body, reqEditors...)
 	if err != nil {
@@ -16417,6 +18814,66 @@ func (c *ClientWithResponses) SetRegionGrantWithResponse(ctx context.Context, ac
 		return nil, err
 	}
 	return ParseSetRegionGrantHTTPResult(rsp)
+}
+
+// UpdateAccountApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an account-scoped management API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+func (c *ClientWithResponses) UpdateAccountApiKeyWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAccountApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateAccountApiKeyWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAccountApiKeyHTTPResult(rsp)
+}
+
+// UpdateAccountApiKeyWithResponse Set, change or clear the source CIDR list of an account-scoped management API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/UpdateAccountApiKey (the `UpdateAccountApiKey` operationId).
+func (c *ClientWithResponses) UpdateAccountApiKeyWithResponse(ctx context.Context, accountId AccountId, body UpdateAccountApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateAccountApiKey(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAccountApiKeyHTTPResult(rsp)
+}
+
+// UpdateApiKeyWithBodyWithResponse Set, change or clear the source CIDR list of an API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+func (c *ClientWithResponses) UpdateApiKeyWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateApiKeyWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateApiKeyHTTPResult(rsp)
+}
+
+// UpdateApiKeyWithResponse Set, change or clear the source CIDR list of an API key
+//
+// Replaces the key's allowedSourceCidrs with the list in the request. An empty list removes the restriction. Requires the permission to delete the key. Keys that Restate manages itself cannot have a list and answer 400. Where the stage has not enabled source CIDR lists, a non-empty list answers 400 and an empty list still clears. A change that widens the list reaches ingress and the API within about 30 seconds. A change that narrows it, or restricts an unrestricted key, reaches the API within 30 seconds and ingress when its cached copy of the key expires, which takes up to an hour. Tunnel connections that are already open keep the access they connected with. To stop a leaked key, delete it. Do not list Restate's own egress addresses: requests that Restate environments send come from them, so a list that names them also admits code running in a Restate environment.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/UpdateApiKey (the `UpdateApiKey` operationId).
+func (c *ClientWithResponses) UpdateApiKeyWithResponse(ctx context.Context, accountId AccountId, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateApiKeyHTTPResult, error) {
+	rsp, err := c.UpdateApiKey(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateApiKeyHTTPResult(rsp)
 }
 
 // UpdateEnvironmentWithBodyWithResponse Update environment details
@@ -16787,6 +19244,74 @@ func ParseDeleteOrganizationUserRoleBindingHTTPResult(rsp *http.Response) (*Dele
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteRoleBindingHTTPResult parses an HTTP response from a DeleteRoleBindingWithResponse call
+func ParseDeleteRoleBindingHTTPResult(rsp *http.Response) (*DeleteRoleBindingHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteRoleBindingHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeleteRoleBindingResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ServerInternalError
@@ -17176,6 +19701,67 @@ func ParseListOrganizationUsersHTTPResult(rsp *http.Response) (*ListOrganization
 	return response, nil
 }
 
+// ParseListRoleBindingsHTTPResult parses an HTTP response from a ListRoleBindingsWithResponse call
+func ParseListRoleBindingsHTTPResult(rsp *http.Response) (*ListRoleBindingsHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListRoleBindingsHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListRoleBindingsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePutOrganizationGroupRoleBindingHTTPResult parses an HTTP response from a PutOrganizationGroupRoleBindingWithResponse call
 func ParsePutOrganizationGroupRoleBindingHTTPResult(rsp *http.Response) (*PutOrganizationGroupRoleBindingHTTPResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -17270,6 +19856,74 @@ func ParsePutOrganizationUserRoleBindingHTTPResult(rsp *http.Response) (*PutOrga
 	return response, nil
 }
 
+// ParsePutRoleBindingHTTPResult parses an HTTP response from a PutRoleBindingWithResponse call
+func ParsePutRoleBindingHTTPResult(rsp *http.Response) (*PutRoleBindingHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutRoleBindingHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PutRoleBindingResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseUpdateAccountHTTPResult parses an HTTP response from a UpdateAccountWithResponse call
 func ParseUpdateAccountHTTPResult(rsp *http.Response) (*UpdateAccountHTTPResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -17304,6 +19958,60 @@ func ParseUpdateAccountHTTPResult(rsp *http.Response) (*UpdateAccountHTTPResult,
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateOrganizationApiKeyHTTPResult parses an HTTP response from a UpdateOrganizationApiKeyWithResponse call
+func ParseUpdateOrganizationApiKeyHTTPResult(rsp *http.Response) (*UpdateOrganizationApiKeyHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateOrganizationApiKeyHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateOrganizationApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ServerInternalError
@@ -17635,6 +20343,20 @@ func ParseCreateEnvironmentHTTPResult(rsp *http.Response) (*CreateEnvironmentHTT
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ServerInternalError
@@ -19760,6 +22482,114 @@ func ParseSetRegionGrantHTTPResult(rsp *http.Response) (*SetRegionGrantHTTPResul
 			return nil, err
 		}
 		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAccountApiKeyHTTPResult parses an HTTP response from a UpdateAccountApiKeyWithResponse call
+func ParseUpdateAccountApiKeyHTTPResult(rsp *http.Response) (*UpdateAccountApiKeyHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAccountApiKeyHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateAccountApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateApiKeyHTTPResult parses an HTTP response from a UpdateApiKeyWithResponse call
+func ParseUpdateApiKeyHTTPResult(rsp *http.Response) (*UpdateApiKeyHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateApiKeyHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateApiKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ServerInternalError

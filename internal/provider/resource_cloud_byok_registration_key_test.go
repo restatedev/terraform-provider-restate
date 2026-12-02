@@ -307,11 +307,11 @@ func TestByokRegistrationKeyRefusesWhatTheAPIRefuses(t *testing.T) {
 			{
 				Config: cloudProviderConfig(cloud.URL) + `
 resource "restate_cloud_byok_registration_key" "test" {
-  cloud           = "aws"
-  provider_region = "eu-central-1"
+  cloud           = "oci"
+  provider_region = "eu-frankfurt-1"
 }
 `,
-				ExpectError: regexp.MustCompile(`value must be one of: \["gcp"\]`),
+				ExpectError: regexp.MustCompile(`value must be one of: \["gcp" "aws" "azure"\]`),
 			},
 			{
 				// The limit counts keys that no region has used, and the diagnostic says so.
