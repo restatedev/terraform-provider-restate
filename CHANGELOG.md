@@ -11,6 +11,13 @@ the change compatible.
 
 ## Unreleased
 
+### Changed
+
+- `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
+  Cloud Management API mints BYOK registration keys for all three (restatedev/restate-cloud#3122). The OpenAPI
+  snapshot is refreshed to the `main` revision recorded in `pkg/api/cloud/PROVENANCE.md`. A key for AWS or Azure
+  registers a region only with a BYOC chart and installer that support that cloud.
+
 ## 0.1.0-beta.2 - 2026-12-01
 
 ### Added

@@ -43,6 +43,23 @@ func TestCreateByokRegistrationKeySendsTheRegionItIsFor(t *testing.T) {
 	}
 }
 
+func TestCreateByokRegistrationKeySendsAWSAndAzure(t *testing.T) {
+	for _, c := range []cloud.CloudProvider{cloud.CloudAWS, cloud.CloudAzure} {
+		server := testutil.NewAPIServer(t)
+		server.On("CreateByokRegistrationKey", testutil.JSON(byokKeyResponse))
+		input := cloud.CreateByokRegistrationKeyInput{Cloud: c, ProviderRegion: "region-1"}
+		if _, err := newClient(t, server).ByokRegistrations().Create(context.Background(), input); err != nil {
+			t.Fatalf("Create for %s: %v", c, err)
+		}
+		var body map[string]any
+		server.LastRequest().DecodeBody(t, &body)
+		if body["cloud"] != string(c) {
+			t.Errorf("cloud = %v, want %s", body["cloud"], c)
+		}
+	}
+
+}
+
 func TestCreateByokRegistrationKeyReturnsTheImagePullCredential(t *testing.T) {
 	server := testutil.NewAPIServer(t)
 	input := cloud.CreateByokRegistrationKeyInput{Cloud: cloud.CloudGCP, ProviderRegion: "us-central1"}
@@ -107,8 +124,8 @@ func TestCreateByokRegistrationKeyRefusesWhatTheAPIWould(t *testing.T) {
 	client := newClient(t, server).ByokRegistrations()
 
 	for name, input := range map[string]cloud.CreateByokRegistrationKeyInput{
-		"no provider region": {Cloud: cloud.CloudGCP},
-		"aws":                {Cloud: cloud.CloudAWS, ProviderRegion: "eu-central-1"},
+		"no provider region":           {Cloud: cloud.CloudGCP},
+		"a cloud BYOK does not run on": {Cloud: "oci", ProviderRegion: "eu-frankfurt-1"},
 	} {
 		if _, err := client.Create(context.Background(), input); err == nil {
 			t.Errorf("%s: expected an error", name)

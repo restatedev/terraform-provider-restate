@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 
 	"github.com/restatedev/terraform-provider-restate/pkg/api"
 	"github.com/restatedev/terraform-provider-restate/pkg/api/cloud/internal/generated"
@@ -30,8 +31,8 @@ func (r *ByokRegistrations) Create(ctx context.Context, input CreateByokRegistra
 	if input.ProviderRegion == "" {
 		return ByokRegistrationKey{}, errors.New("a provider region is required")
 	}
-	if input.Cloud != CloudGCP {
-		return ByokRegistrationKey{}, fmt.Errorf("BYOK supports only %s, not %q", CloudGCP, input.Cloud)
+	if !slices.Contains(CloudProviders(), input.Cloud) {
+		return ByokRegistrationKey{}, fmt.Errorf("BYOK supports %s, %s and %s, not %q", CloudGCP, CloudAWS, CloudAzure, input.Cloud)
 	}
 
 	body := generated.CreateByokRegistrationKeyJSONRequestBody{

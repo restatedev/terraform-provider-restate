@@ -197,6 +197,8 @@ paths:
     post:
       operationId: PutAccountUserRoleBinding
       summary: Set the role binding for a user on an organization account
+      description: "Deprecated: use `PutRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -241,6 +243,8 @@ paths:
     post:
       operationId: DeleteAccountUserRoleBinding
       summary: Remove the role binding for a user on an organization account
+      description: "Deprecated: use `DeleteRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -285,6 +289,8 @@ paths:
     post:
       operationId: PutDefaultOrganizationMembersRoleBinding
       summary: Set the default account roles for organization members
+      description: "Deprecated: use `PutRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -336,6 +342,8 @@ paths:
     post:
       operationId: DeleteDefaultOrganizationMembersRoleBinding
       summary: Remove the default account roles for organization members
+      description: "Deprecated: use `DeleteRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -387,6 +395,8 @@ paths:
     post:
       operationId: PutAccountGroupRoleBinding
       summary: Set the role binding for a directory group on an organization account
+      description: "Deprecated: use `PutRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -431,6 +441,8 @@ paths:
     post:
       operationId: DeleteAccountGroupRoleBinding
       summary: Remove the role binding for a directory group on an organization account
+      description: "Deprecated: use `DeleteRoleBinding`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -475,6 +487,8 @@ paths:
     post:
       operationId: ListAccountRoleBindings
       summary: List all role bindings (users and groups) on this organization account
+      description: "Deprecated: use `ListRoleBindings`. This operation keeps working."
+      deprecated: true
       parameters:
         - in: path
           name: accountId
@@ -519,6 +533,8 @@ paths:
     post:
       operationId: PutOrganizationUserRoleBinding
       summary: Set the org-level role binding for a user
+      description: "Deprecated: use `PutRoleBinding`. This operation keeps working."
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -556,6 +572,8 @@ paths:
     post:
       operationId: DeleteOrganizationUserRoleBinding
       summary: Remove the org-level role binding for a user
+      description: "Deprecated: use `DeleteRoleBinding`. This operation keeps working."
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -593,6 +611,8 @@ paths:
     post:
       operationId: PutOrganizationGroupRoleBinding
       summary: Set the org-level role binding for a directory group
+      description: "Deprecated: use `PutRoleBinding`. This operation keeps working."
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -630,6 +650,8 @@ paths:
     post:
       operationId: DeleteOrganizationGroupRoleBinding
       summary: Remove the org-level role binding for a directory group
+      description: "Deprecated: use `DeleteRoleBinding`. This operation keeps working."
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -741,6 +763,8 @@ paths:
     post:
       operationId: ListOrganizationRoleBindings
       summary: List all role bindings (users and groups) at organization scope
+      description: "Deprecated: use `ListRoleBindings`. This operation keeps working."
+      deprecated: true
       requestBody:
         required: false
         content:
@@ -767,6 +791,183 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
+  /PutRoleBinding:
+    post:
+      operationId: PutRoleBinding
+      summary: Set the roles of a user, group or the organization's members at an
+        organization or account scope
+      description: Replaces every role the subject holds at the scope. Account roles
+        bound at ORGANIZATION scope apply on every account of the organization;
+        they are refused until that is available. Requires an organization
+        owner.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PutRoleBindingRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PutRoleBindingResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The principal is not allowed to make this request. The caller is
+            not an owner of the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            scope does not exist, or belongs to another organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "409":
+          description: The request conflicts with the current state of the resource. The
+            binding changed since `expectedRevision` was read; reload and retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
+  /DeleteRoleBinding:
+    post:
+      operationId: DeleteRoleBinding
+      summary: Remove every role of a user, group or the organization's members at a
+        scope
+      description: Does nothing when the subject has no roles at the scope. Requires
+        an organization owner.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteRoleBindingRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteRoleBindingResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The principal is not allowed to make this request. The caller is
+            not an owner of the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            scope does not exist, or belongs to another organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "409":
+          description: The request conflicts with the current state of the resource. The
+            binding changed since `expectedRevision` was read; reload and retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
+  /ListRoleBindings:
+    post:
+      operationId: ListRoleBindings
+      summary: List the role bindings at an organization or account scope
+      description: With `subject`, returns that subject's binding, with no roles and a
+        revision when it has none, so a create can be conditional.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListRoleBindingsRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListRoleBindingsResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The principal is not allowed to make this request. The caller may
+            not read role bindings at the scope.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            scope does not exist, or belongs to another organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
         "500":
           description: Indicates a failure on the service-side. Generally this type of
             error is retryable.
@@ -878,6 +1079,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
+  /UpdateOrganizationApiKey:
+    post:
+      operationId: UpdateOrganizationApiKey
+      summary: Set, change or clear the source CIDR list of an organization-scoped API
+        key
+      description: "Replaces the key's allowedSourceCidrs with the list in the
+        request. An empty list removes the restriction. Requires the permission
+        to delete the key. Keys that Restate manages itself cannot have a list
+        and answer 400. Where the stage has not enabled source CIDR lists, a
+        non-empty list answers 400 and an empty list still clears. A change that
+        widens the list reaches ingress and the API within about 30 seconds. A
+        change that narrows it, or restricts an unrestricted key, reaches the
+        API within 30 seconds and ingress when its cached copy of the key
+        expires, which takes up to an hour. Tunnel connections that are already
+        open keep the access they connected with. To stop a leaked key, delete
+        it. Do not list Restate's own egress addresses: requests that Restate
+        environments send come from them, so a list that names them also admits
+        code running in a Restate environment."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrganizationApiKeyRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateOrganizationApiKeyResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The key
+            does not exist on the organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
         "500":
           description: Indicates a failure on the service-side. Generally this type of
             error is retryable.
@@ -1121,6 +1380,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            region does not exist, or the account cannot use it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "412":
+          description: A precondition for the request is not met yet. The region belongs
+            to the account and is not ready for environments yet, because it is
+            still being provisioned or its readiness probe has not passed. Retry
+            once it is ACTIVE, with a new idempotency key if the call carried
+            one, because a repeated key returns this answer again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreconditionFailedError"
         "500":
           description: Indicates a failure on the service-side. Generally this type of
             error is retryable.
@@ -2609,6 +2885,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServerInternalError"
+  /{accountId}/UpdateApiKey:
+    post:
+      operationId: UpdateApiKey
+      summary: Set, change or clear the source CIDR list of an API key
+      description: "Replaces the key's allowedSourceCidrs with the list in the
+        request. An empty list removes the restriction. Requires the permission
+        to delete the key. Keys that Restate manages itself cannot have a list
+        and answer 400. Where the stage has not enabled source CIDR lists, a
+        non-empty list answers 400 and an empty list still clears. A change that
+        widens the list reaches ingress and the API within about 30 seconds. A
+        change that narrows it, or restricts an unrestricted key, reaches the
+        API within 30 seconds and ingress when its cached copy of the key
+        expires, which takes up to an hour. Tunnel connections that are already
+        open keep the access they connected with. To stop a leaked key, delete
+        it. Do not list Restate's own egress addresses: requests that Restate
+        environments send come from them, so a list that names them also admits
+        code running in a Restate environment."
+      parameters:
+        - in: path
+          name: accountId
+          schema:
+            $ref: "#/components/schemas/AccountId"
+          required: true
+          description: Unique account identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApiKeyRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateApiKeyResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            environment or key does not exist, or belongs to another account or
+            environment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
   /{accountId}/CreateWebhook:
     post:
       operationId: CreateWebhook
@@ -2982,6 +3323,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServerInternalError"
+  /{accountId}/UpdateAccountApiKey:
+    post:
+      operationId: UpdateAccountApiKey
+      summary: Set, change or clear the source CIDR list of an account-scoped
+        management API key
+      description: "Replaces the key's allowedSourceCidrs with the list in the
+        request. An empty list removes the restriction. Requires the permission
+        to delete the key. Keys that Restate manages itself cannot have a list
+        and answer 400. Where the stage has not enabled source CIDR lists, a
+        non-empty list answers 400 and an empty list still clears. A change that
+        widens the list reaches ingress and the API within about 30 seconds. A
+        change that narrows it, or restricts an unrestricted key, reaches the
+        API within 30 seconds and ingress when its cached copy of the key
+        expires, which takes up to an hour. Tunnel connections that are already
+        open keep the access they connected with. To stop a leaked key, delete
+        it. Do not list Restate's own egress addresses: requests that Restate
+        environments send come from them, so a list that names them also admits
+        code running in a Restate environment."
+      parameters:
+        - in: path
+          name: accountId
+          schema:
+            $ref: "#/components/schemas/AccountId"
+          required: true
+          description: Unique account identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountApiKeyRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateAccountApiKeyResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The key
+            does not exist on the account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
   /{accountId}/ListAccountSecondaryOwners:
     post:
       operationId: ListAccountSecondaryOwners
@@ -3204,9 +3610,10 @@ components:
       type: string
       minLength: 1
       description: Account-level role identifier. Built-in role IDs include
-        `restate/AccountAdmin` and `restate/AccountReadOnly`. The `restate/*`
-        prefix is reserved for Restate-supplied built-in roles; customer-defined
-        role IDs must use a non-reserved namespace.
+        `restate/AccountAdmin`, `restate/AccountOperator` and
+        `restate/AccountReadOnly`. The `restate/*` prefix is reserved for
+        Restate-supplied built-in roles; customer-defined role IDs must use a
+        non-reserved namespace.
       example: restate/AccountAdmin
     DeleteAccountUserRoleBindingRequest:
       type: object
@@ -3324,6 +3731,133 @@ components:
     ListOrganizationRoleBindingsRequest:
       type: object
       properties: {}
+    PutRoleBindingRequest:
+      type: object
+      properties:
+        scope:
+          $ref: "#/components/schemas/RoleBindingScope"
+        subject:
+          $ref: "#/components/schemas/RoleBindingSubject"
+        roles:
+          minItems: 1
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRoleId"
+          description: Replaces every role the subject holds at the scope.
+        expectedRevision:
+          type: string
+          minLength: 1
+          description: Opaque revision of one binding, from ListRoleBindings or a previous
+            PutRoleBinding. A stale revision is rejected with 409. A subject
+            with no binding has a revision too, so a create can be conditional.
+      required:
+        - scope
+        - subject
+        - roles
+      additionalProperties: false
+    RoleBindingScope:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: ORGANIZATION
+            organizationId:
+              type: string
+              pattern: ^org_[A-Za-z0-9]+$
+          required:
+            - kind
+            - organizationId
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: ACCOUNT
+            accountId:
+              type: string
+              pattern: ^acc_[A-Za-z0-9]+$
+          required:
+            - kind
+            - accountId
+          additionalProperties: false
+      description: "Where the roles apply: the caller's organization, or one account
+        of it. `ENVIRONMENT` is reserved for a future version."
+      type: object
+    RoleBindingSubject:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: USER
+            userId:
+              type: string
+              pattern: ^usr_[A-Za-z0-9]+$
+          required:
+            - kind
+            - userId
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: GROUP
+            groupId:
+              type: string
+              pattern: ^grp_[A-Za-z0-9]+$
+          required:
+            - kind
+            - groupId
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: ORGANIZATION_MEMBERS
+          required:
+            - kind
+          additionalProperties: false
+      description: "Who holds the roles: a user, a directory group, or every member of
+        the organization (`ORGANIZATION_MEMBERS`, ACCOUNT scope only)."
+      type: object
+    PublicRoleId:
+      type: string
+      minLength: 1
+      description: Role identifier. Account roles (`restate/AccountAdmin`,
+        `restate/AccountReadOnly`) are valid at ACCOUNT and ORGANIZATION scope;
+        at ORGANIZATION scope they apply on every account of the organization.
+        Organization roles (`restate/OrganizationOwner`,
+        `restate/OrganizationViewer`) are valid at ORGANIZATION scope only.
+      example: restate/AccountAdmin
+    DeleteRoleBindingRequest:
+      type: object
+      properties:
+        scope:
+          $ref: "#/components/schemas/RoleBindingScope"
+        subject:
+          $ref: "#/components/schemas/RoleBindingSubject"
+        expectedRevision:
+          type: string
+          minLength: 1
+          description: Opaque revision of one binding, from ListRoleBindings or a previous
+            PutRoleBinding. A stale revision is rejected with 409. A subject
+            with no binding has a revision too, so a create can be conditional.
+      required:
+        - scope
+        - subject
+      additionalProperties: false
+    ListRoleBindingsRequest:
+      type: object
+      properties:
+        scope:
+          $ref: "#/components/schemas/RoleBindingScope"
+        subject:
+          description: Only the binding of this subject.
+          $ref: "#/components/schemas/RoleBindingSubject"
+      required:
+        - scope
+      additionalProperties: false
     CreateOrganizationApiKeyRequest:
       type: object
       properties:
@@ -3331,6 +3865,8 @@ components:
           $ref: "#/components/schemas/OrganizationApiKeyRoleId"
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - roleId
     OrganizationApiKeyRoleId:
@@ -3342,6 +3878,24 @@ components:
         OrganizationAccountCreatorAccess creates accounts in the organization.
         OrganizationRegionGrantAccess manages the organization's region grants
         and builds regions with them in its accounts.
+    AllowedSourceCidrs:
+      type: array
+      items:
+        type: string
+      description: "IPv4 or IPv6 CIDRs the key may be used from, at most 32. A bare
+        address means a single host. Requests that use the key from any other
+        address are refused with 403. Absent means the key is unrestricted.
+        Entries are returned in canonical form, sorted. On update this is the
+        complete list: an empty list removes the restriction. A change that
+        widens the list reaches ingress within about 30 seconds. A change that
+        narrows it, or restricts an unrestricted key, applies when the data
+        plane's cached copy of the key expires, which takes up to an hour. To
+        stop a leaked key, delete it. Do not list Restate's own egress
+        addresses: requests that Restate environments send come from them, so a
+        list that names them also admits code running in a Restate environment."
+      example:
+        - 203.0.113.0/24
+        - 2001:db8::/32
     ListOrganizationApiKeysRequest:
       type: object
       properties: {}
@@ -3351,6 +3905,16 @@ components:
         keyId:
           type: string
       required:
+        - keyId
+    UpdateOrganizationApiKeyRequest:
+      type: object
+      properties:
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+        keyId:
+          type: string
+      required:
+        - allowedSourceCidrs
         - keyId
     CreateAccountRequest:
       type: object
@@ -3648,7 +4212,9 @@ components:
           type: string
           enum:
             - gcp
-          description: Cloud the region's cluster runs on. BYOK supports GCP.
+            - aws
+            - azure
+          description: Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
         providerRegion:
           type: string
           minLength: 1
@@ -4006,6 +4572,8 @@ components:
           $ref: "#/components/schemas/RoleId"
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - environmentId
         - roleId
@@ -4044,6 +4612,19 @@ components:
         keyId:
           type: string
       required:
+        - environmentId
+        - keyId
+    UpdateApiKeyRequest:
+      type: object
+      properties:
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+        environmentId:
+          type: string
+        keyId:
+          type: string
+      required:
+        - allowedSourceCidrs
         - environmentId
         - keyId
     CreateWebhookRequest:
@@ -4111,6 +4692,8 @@ components:
           $ref: "#/components/schemas/AccountApiKeyRoleId"
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - roleId
     AccountApiKeyRoleId:
@@ -4126,6 +4709,16 @@ components:
         keyId:
           type: string
       required:
+        - keyId
+    UpdateAccountApiKeyRequest:
+      type: object
+      properties:
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+        keyId:
+          type: string
+      required:
+        - allowedSourceCidrs
         - keyId
     ListAccountSecondaryOwnersRequest:
       type: object
@@ -4542,6 +5135,126 @@ components:
       required:
         - items
       additionalProperties: false
+    PutRoleBindingResponse:
+      type: object
+      properties:
+        binding:
+          $ref: "#/components/schemas/RoleBindingEntry"
+      required:
+        - binding
+      additionalProperties: false
+    RoleBindingEntry:
+      type: object
+      properties:
+        scope:
+          $ref: "#/components/schemas/RoleBindingScope"
+        subject:
+          oneOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: USER
+                userId:
+                  type: string
+                email:
+                  type: string
+              required:
+                - kind
+                - userId
+              additionalProperties: false
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: GROUP
+                groupId:
+                  type: string
+                name:
+                  type: string
+                status:
+                  $ref: "#/components/schemas/PublicGroupStatus"
+              required:
+                - kind
+                - groupId
+              additionalProperties: false
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: ORGANIZATION_MEMBERS
+              required:
+                - kind
+              additionalProperties: false
+          type: object
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRoleId"
+        revision:
+          description: "Opaque revision for `expectedRevision`. Absent on inherited
+            entries: their binding lives at the organization's scope, and its
+            revision comes from a ListRoleBindings call with that scope."
+          type: string
+        inheritedFrom:
+          description: Present when an ACCOUNT-scope listing inherited this entry from an
+            organization-wide account role binding. The binding lives at the
+            organization's scope, which `scope` names; `roles` are the account
+            roles it grants on this account. Change it at ORGANIZATION scope,
+            with a revision from a listing there.
+          type: object
+          properties:
+            kind:
+              type: string
+              const: ORGANIZATION
+            organizationId:
+              type: string
+              pattern: ^org_[A-Za-z0-9]+$
+          required:
+            - kind
+            - organizationId
+          additionalProperties: false
+      required:
+        - scope
+        - subject
+        - roles
+      additionalProperties: false
+    ForbiddenError:
+      type: object
+      properties:
+        code:
+          type: number
+        message:
+          type: string
+      required:
+        - code
+        - message
+      additionalProperties: false
+    NotFoundError:
+      type: object
+      properties:
+        code:
+          type: number
+        message:
+          type: string
+      required:
+        - code
+        - message
+      additionalProperties: false
+    DeleteRoleBindingResponse:
+      type: object
+      properties: {}
+      additionalProperties: false
+    ListRoleBindingsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleBindingEntry"
+      required:
+        - items
+      additionalProperties: false
     CreateOrganizationApiKeyResponse:
       type: object
       properties:
@@ -4555,6 +5268,8 @@ components:
           type: string
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - keyId
         - organizationId
@@ -4586,6 +5301,8 @@ components:
                     enum:
                       - ACTIVE
                       - DELETED
+                  allowedSourceCidrs:
+                    $ref: "#/components/schemas/AllowedSourceCidrs"
                 required:
                   - indexStatus
                   - keyId
@@ -4611,6 +5328,30 @@ components:
     DeleteOrganizationApiKeyResponse:
       type: object
       properties: {}
+      additionalProperties: false
+    UpdateOrganizationApiKeyResponse:
+      type: object
+      properties:
+        keyId:
+          type: string
+        organizationId:
+          type: string
+        roleId:
+          $ref: "#/components/schemas/OrganizationApiKeyRoleId"
+        description:
+          type: string
+        state:
+          type: string
+          enum:
+            - ACTIVE
+            - DELETED
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+      required:
+        - keyId
+        - organizationId
+        - roleId
+        - state
       additionalProperties: false
     CreateAccountResponse:
       type: object
@@ -4714,8 +5455,17 @@ components:
             - currentPeriodStart
             - currentPeriodEnd
           additionalProperties: false
+        experiments:
+          type: object
+          propertyNames:
+            type: string
+          additionalProperties:
+            type: boolean
+          description: Experimental features that are on for this account. Only enabled
+            experiments are listed.
       required:
         - environments
+        - experiments
       additionalProperties: false
     CreateStripePortalSessionResponse:
       type: object
@@ -4738,6 +5488,17 @@ components:
       required:
         - environmentId
         - name
+      additionalProperties: false
+    PreconditionFailedError:
+      type: object
+      properties:
+        code:
+          type: number
+        message:
+          type: string
+      required:
+        - code
+        - message
       additionalProperties: false
     UpdateEnvironmentResponse:
       type: object
@@ -4971,8 +5732,9 @@ components:
           example: rrk_1a2b3c.4d5e6f
         regionId:
           description: The id the key gives the region it registers, reserved when the key
-            is minted. Give it to the BYOC chart as `region.id`. The chart
-            derives the region's Concierge audience and proxy endpoint from it.
+            is minted. The BYOC chart's installer takes it from the key when the
+            region registers, so the chart needs it only to pin the region as
+            `region.id`.
           $ref: "#/components/schemas/RegionId"
         expiresAt:
           type: string
@@ -5020,17 +5782,6 @@ components:
         - regionId
         - expiresAt
       additionalProperties: false
-    ForbiddenError:
-      type: object
-      properties:
-        code:
-          type: number
-        message:
-          type: string
-      required:
-        - code
-        - message
-      additionalProperties: false
     TooManyRequestsError:
       type: object
       properties:
@@ -5053,17 +5804,6 @@ components:
       required:
         - regionId
         - status
-      additionalProperties: false
-    NotFoundError:
-      type: object
-      properties:
-        code:
-          type: number
-        message:
-          type: string
-      required:
-        - code
-        - message
       additionalProperties: false
     DeregisterByocRegionResponse:
       type: object
@@ -5188,6 +5928,23 @@ components:
           items:
             type: string
       additionalProperties: false
+    RegionKubernetesApi:
+      type: object
+      properties:
+        private:
+          type: boolean
+          description: Whether Restate has made the Kubernetes API of the region's cluster
+            private, so it has no public endpoint.
+        pending:
+          description: The API is going private, and its public endpoint stays on until
+            Restate has confirmed its private route.
+          type: boolean
+          const: true
+      required:
+        - private
+      additionalProperties: false
+      description: "AWS: whether the Kubernetes API of the region's cluster is
+        private. Restate changes it on request."
     RegionDescription:
       type: object
       properties:
@@ -5253,6 +6010,11 @@ components:
             Absent while nobody has set it, which leaves the entry point open to
             every address."
           $ref: "#/components/schemas/RegionAccess"
+        kubernetesApi:
+          description: "AWS regions you built: whether the Kubernetes API of the region's
+            cluster is private. Absent while it has never been changed, which
+            leaves its public endpoint on."
+          $ref: "#/components/schemas/RegionKubernetesApi"
         status:
           $ref: "#/components/schemas/RegionStatus"
         statusReason:
@@ -5292,17 +6054,6 @@ components:
         - infrastructure
         - status
         - createdAt
-      additionalProperties: false
-    PreconditionFailedError:
-      type: object
-      properties:
-        code:
-          type: number
-        message:
-          type: string
-      required:
-        - code
-        - message
       additionalProperties: false
     NotImplementedError:
       type: object
@@ -5697,6 +6448,8 @@ components:
           enum:
             - ACTIVE
             - DELETED
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - keyId
         - roleId
@@ -5742,6 +6495,8 @@ components:
             - DELETED
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - keyId
         - roleId
@@ -5762,6 +6517,33 @@ components:
                 - ok
               additionalProperties: false
             - type: string
+      additionalProperties: false
+    UpdateApiKeyResponse:
+      type: object
+      properties:
+        keyId:
+          type: string
+        roleId:
+          $ref: "#/components/schemas/RoleId"
+        environmentId:
+          type: string
+        accountId:
+          type: string
+        state:
+          type: string
+          enum:
+            - ACTIVE
+            - DELETED
+        description:
+          type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+      required:
+        - keyId
+        - roleId
+        - environmentId
+        - accountId
+        - state
       additionalProperties: false
     CreateWebhookResponse:
       type: object
@@ -5900,6 +6682,8 @@ components:
           type: string
         description:
           type: string
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
       required:
         - keyId
         - accountId
@@ -5927,6 +6711,8 @@ components:
                 enum:
                   - ACTIVE
                   - DELETED
+              allowedSourceCidrs:
+                $ref: "#/components/schemas/AllowedSourceCidrs"
             required:
               - keyId
               - accountId
@@ -5939,6 +6725,30 @@ components:
     DeleteAccountApiKeyResponse:
       type: object
       properties: {}
+      additionalProperties: false
+    UpdateAccountApiKeyResponse:
+      type: object
+      properties:
+        keyId:
+          type: string
+        accountId:
+          type: string
+        roleId:
+          $ref: "#/components/schemas/AccountApiKeyRoleId"
+        description:
+          type: string
+        state:
+          type: string
+          enum:
+            - ACTIVE
+            - DELETED
+        allowedSourceCidrs:
+          $ref: "#/components/schemas/AllowedSourceCidrs"
+      required:
+        - keyId
+        - accountId
+        - roleId
+        - state
       additionalProperties: false
     ListAccountSecondaryOwnersResponse:
       type: object

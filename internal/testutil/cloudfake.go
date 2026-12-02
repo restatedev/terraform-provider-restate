@@ -1152,8 +1152,8 @@ func (f *CloudFake) createByokRegistrationKey(request Request) Response {
 	if err := json.Unmarshal([]byte(request.Body), &body); err != nil {
 		return clientError(http.StatusBadRequest, "malformed request body")
 	}
-	if body.Cloud != "gcp" || body.ProviderRegion == "" {
-		return clientError(http.StatusBadRequest, "BYOK supports gcp, and the provider region is required")
+	if (body.Cloud != "gcp" && body.Cloud != "aws" && body.Cloud != "azure") || body.ProviderRegion == "" {
+		return clientError(http.StatusBadRequest, "BYOK supports gcp, aws and azure, and the provider region is required")
 	}
 
 	f.mu.Lock()
