@@ -1,4 +1,4 @@
-# restate-fargate-service (Terraform)
+# aws/fargate-service
 
 Runs a Restate service on ECS Fargate as a rotating set of versions, reached by Restate Cloud or BYOC through the
 in-process tunnel. It is the Terraform counterpart of the `RestateFargateService` CDK construct, without the load
@@ -51,7 +51,7 @@ See [examples/tunnel](examples/tunnel/main.tf). In short:
 
 ```hcl
 module "checkout" {
-  source = "git::https://github.com/restatedev/terraform-provider-restate.git//modules/aws-fargate-service?ref=<commit>"
+  source = "git::https://github.com/restatedev/terraform-provider-restate.git//modules/aws/fargate-service?ref=<commit>"
 
   name            = "checkout"
   service_version = "v1"

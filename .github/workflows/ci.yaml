@@ -189,13 +189,13 @@ jobs:
       # The module does not use the restatedev/restate provider yet, so it needs no local build.
       - name: Format, validate and test the module
         run: |
-          terraform fmt -check -recursive modules/aws-fargate-service
-          for dir in modules/aws-fargate-service modules/aws-fargate-service/examples/tunnel; do
+          terraform fmt -check -recursive modules/aws/fargate-service
+          for dir in modules/aws/fargate-service modules/aws/fargate-service/examples/tunnel; do
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate
           done
-          terraform -chdir=modules/aws-fargate-service test
-          for script in modules/aws-fargate-service/scripts/*.sh; do bash -n "$script"; done
+          terraform -chdir=modules/aws/fargate-service test
+          for script in modules/aws/fargate-service/scripts/*.sh; do bash -n "$script"; done
 
   byoc-modules:
     name: BYOC grant modules

@@ -13,7 +13,7 @@ the change compatible.
 
 ### Added
 
-- `modules/aws-fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
+- `modules/aws/fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
   in-process tunnel. Changing `service_version` starts a new version. Each apply removes the versions that Restate
   reports drained and scales down the ones that still have pinned invocations. The module calls the Admin API
   directly for now, so it needs `curl` and `jq` where Terraform runs.

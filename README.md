@@ -28,7 +28,7 @@ side of a region grant and use this provider's resources for the Restate side, s
 confirms it and builds its regions. [`modules/byoc/gcp-byok`](modules/byoc/gcp-byok) builds a GKE cluster for a BYOK
 region, registers it with `restate_cloud_byok_registration_key` and installs the BYOC chart.
 
-[`modules/aws-fargate-service`](modules/aws-fargate-service) runs a Restate service on ECS Fargate as a rotating set of
+[`modules/aws/fargate-service`](modules/aws/fargate-service) runs a Restate service on ECS Fargate as a rotating set of
 versions behind the in-process tunnel. It registers each version and removes a version once Restate reports it
 drained.
 
