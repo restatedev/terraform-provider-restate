@@ -14,7 +14,6 @@ locals {
     ? local.proxy_base_url
     : "${local.proxy_base_url}:9080"
   )
-  deployment_path = trimprefix(var.deployment_path, "/")
   admin_headers = {
     "Content-Type" = "application/json"
     Accept         = "application/json"
@@ -35,56 +34,45 @@ locals {
     task_role_arn         = var.task_role_arn
     restate_cloud         = var.restate_cloud
     proxy_url             = local.proxy_url
-    deployment_path       = local.deployment_path
   })), 0, 12)
   current_version = coalesce(var.service_version, local.derived_version)
 
-  # The double hyphen cannot occur in name or service_version, so a tunnel name parses back into exactly one version.
-  # Anchoring on the environment slug keeps deployments of the same name in another environment, or behind another
-  # proxy path, out of this module's view.
-  separator       = "--"
-  endpoint_prefix = "/${local.environment_slug}/${var.name}${local.separator}"
-  version_pattern = "${local.endpoint_prefix}([a-z0-9]+(?:-[a-z0-9]+)*)/"
+  # What the in-process tunnel clients serve after the tunnel name.
+  deployment_path = "http/in-process/9080/"
+
+  # Every deployment this module registers carries this metadata, and a plan finds its versions by it. Deployments of
+  # other modules or clusters, and deployments registered by hand, lack it or carry other values.
+  metadata_keys = {
+    service = "restate.dev/fargate-service"
+    version = "restate.dev/fargate-version"
+    cluster = "restate.dev/fargate-cluster"
+  }
 }
 
 data "http" "deployments" {
-  url             = "${local.admin_url}/query"
-  method          = "POST"
+  url             = "${local.admin_url}/deployments"
   request_headers = local.admin_headers
-  request_body = jsonencode({
-    query = "SELECT id, endpoint FROM sys_deployment WHERE endpoint LIKE '%${local.endpoint_prefix}%'"
-  })
 
   lifecycle {
     postcondition {
       condition     = self.status_code == 200
-      error_message = "Restate admin query failed (${self.status_code}): ${self.response_body}"
+      error_message = "Listing Restate deployments failed (${self.status_code}): ${self.response_body}"
     }
   }
 }
 
-data "http" "latest" {
-  url             = "${local.admin_url}/query"
-  method          = "POST"
-  request_headers = local.admin_headers
-  request_body    = jsonencode({ query = "SELECT deployment_id FROM sys_service" })
-
-  lifecycle {
-    postcondition {
-      condition     = self.status_code == 200
-      error_message = "Restate admin query failed (${self.status_code}): ${self.response_body}"
-    }
-  }
-}
-
-data "http" "pinned" {
+# For every deployment: whether it is the latest for some service, and how many unfinished invocations are pinned to it.
+data "http" "usage" {
   url             = "${local.admin_url}/query"
   method          = "POST"
   request_headers = local.admin_headers
   request_body = jsonencode({
     query = join(" ", [
-      "SELECT pinned_deployment_id AS id, COUNT(*) AS n FROM sys_invocation_status",
-      "WHERE status != 'completed' AND pinned_deployment_id IS NOT NULL GROUP BY pinned_deployment_id",
+      "WITH latest AS (SELECT DISTINCT deployment_id AS id FROM sys_service WHERE deployment_id IS NOT NULL),",
+      "pinned AS (SELECT pinned_deployment_id AS id, COUNT(*) AS n FROM sys_invocation_status",
+      "WHERE pinned_deployment_id IS NOT NULL AND status != 'completed' GROUP BY pinned_deployment_id)",
+      "SELECT d.id AS deployment_id, l.id IS NOT NULL AS latest, COALESCE(p.n, 0) AS pinned",
+      "FROM sys_deployment d LEFT JOIN latest l ON d.id = l.id LEFT JOIN pinned p ON d.id = p.id",
     ])
   })
 
@@ -97,18 +85,28 @@ data "http" "pinned" {
 }
 
 locals {
+  deployments = [
+    for deployment in jsondecode(data.http.deployments.response_body).deployments : {
+      id       = deployment.id
+      uri      = trimsuffix(try(deployment.uri, ""), "/")
+      metadata = try(deployment.metadata, null) == null ? {} : deployment.metadata
+    }
+  ]
   deployment_ids_by_version = {
-    for row in jsondecode(data.http.deployments.response_body).rows :
-    regex(local.version_pattern, row.endpoint)[0] => row.id...
-    if can(regex(local.version_pattern, row.endpoint))
+    for deployment in local.deployments :
+    deployment.metadata[local.metadata_keys.version] => deployment.id...
+    if(
+      lookup(deployment.metadata, local.metadata_keys.service, null) == var.name
+      && lookup(deployment.metadata, local.metadata_keys.cluster, null) == var.cluster_arn
+      && lookup(deployment.metadata, local.metadata_keys.version, null) != null
+    )
   }
-  latest_deployment_ids = toset([for row in jsondecode(data.http.latest.response_body).rows : row.deployment_id])
-  pinned_by_deployment  = { for row in jsondecode(data.http.pinned.response_body).rows : row.id => tonumber(row.n) }
+  usage_by_deployment = { for row in jsondecode(data.http.usage.response_body).rows : row.deployment_id => row }
 
   registered_versions = {
     for version, ids in local.deployment_ids_by_version : version => {
-      latest = length(setintersection(toset(ids), local.latest_deployment_ids)) > 0
-      pinned = sum(concat([0], [for id in ids : lookup(local.pinned_by_deployment, id, 0)]))
+      latest = anytrue([for id in ids : tobool(try(local.usage_by_deployment[id].latest, false))])
+      pinned = sum(concat([0], [for id in ids : tonumber(try(local.usage_by_deployment[id].pinned, 0))]))
     }
   }
 
@@ -134,11 +132,25 @@ locals {
   )
   superseded = { for version, role in local.roles : version => role if role != "current" }
 
-  tunnel_names = { for version in keys(local.roles) : version => "${var.name}${local.separator}${version}" }
+  tunnel_names = { for version in keys(local.roles) : version => "${var.name}-${version}" }
   deployment_uris = {
     for version, tunnel in local.tunnel_names :
     version => "${local.proxy_url}/${local.environment_slug}/${tunnel}/${local.deployment_path}"
   }
+  current_metadata = {
+    (local.metadata_keys.service) = var.name
+    (local.metadata_keys.version) = local.current_version
+    (local.metadata_keys.cluster) = var.cluster_arn
+  }
+
+  # name "checkout" with version "rc-1" and name "checkout-rc" with version "1" share the tunnel name checkout-rc-1. A
+  # deployment at the current version's URL that is not this version's is such a collision, or one registered by hand.
+  foreign_deployments_at_current_uri = [
+    for deployment in local.deployments : deployment.id
+    if deployment.uri == trimsuffix(local.deployment_uris[local.current_version], "/") && !alltrue([
+      for key, value in local.current_metadata : lookup(deployment.metadata, key, null) == value
+    ])
+  ]
 
   # The tunnel client settings the module owns. Callers may still set the client's other variables, such as
   # RESTATE_INPROC_AUTH_TOKEN_FILE.
@@ -195,6 +207,10 @@ resource "aws_ecs_task_definition" "current" {
     precondition {
       condition     = try(local.registered_versions[local.current_version].latest, true) || local.another_version_is_latest
       error_message = "Version ${local.current_version} is registered but superseded, and none of this module's versions is the latest deployment of its services, so another deployment outside this module serves them. Refusing to take them back."
+    }
+    precondition {
+      condition     = length(local.foreign_deployments_at_current_uri) == 0
+      error_message = "Restate already has ${join(", ", local.foreign_deployments_at_current_uri)} at ${local.deployment_uris[local.current_version]}, and it is not version ${local.current_version} of ${var.name} in this cluster. Another module whose name and version join to the same tunnel name, or a manual registration, owns it. Choose another name or service_version."
     }
     precondition {
       condition     = contains([for c in local.container_definitions : c.name], var.container_name)
@@ -260,11 +276,13 @@ resource "terraform_data" "deployment" {
 
   # Destroy-time provisioners may only read self, so everything deregistration needs is stored here.
   input = {
-    admin_url         = local.admin_url
-    admin_token       = var.restate_admin_token
-    force_destroy     = var.force_destroy
-    endpoint_fragment = "/${local.environment_slug}/${local.tunnel_names[each.key]}/"
-    ecs_service       = aws_ecs_service.version[each.key].id
+    admin_url       = local.admin_url
+    admin_token     = var.restate_admin_token
+    force_destroy   = var.force_destroy
+    service_name    = var.name
+    service_version = each.key
+    cluster_arn     = var.cluster_arn
+    ecs_service     = aws_ecs_service.version[each.key].id
   }
 
   # Terraform hides a provisioner's output when its environment holds a sensitive value, which would hide why a
@@ -275,20 +293,18 @@ resource "terraform_data" "deployment" {
     environment = {
       RESTATE_ADMIN_URL   = self.input.admin_url
       RESTATE_ADMIN_TOKEN = nonsensitive(self.input.admin_token)
-      ENDPOINT_FRAGMENT   = self.input.endpoint_fragment
+      SERVICE_NAME        = self.input.service_name
+      SERVICE_VERSION     = self.input.service_version
+      CLUSTER_ARN         = self.input.cluster_arn
       FORCE_DESTROY       = tostring(self.input.force_destroy)
     }
   }
 }
 
-# Registers the current version once its tasks are up, or promotes it back to latest on a rollback. With
-# rediscover_in_place it also re-discovers the deployment whenever the task definition changes under the same version
-# key. Replacing this resource never deregisters anything.
+# Registers the current version once its tasks are up, or promotes it back to latest on a rollback. A task definition
+# change under the same version key leaves the registration alone. Replacing this resource never deregisters anything.
 resource "terraform_data" "registration" {
-  triggers_replace = concat(
-    [local.deployment_uris[local.current_version], local.admin_url],
-    var.rediscover_in_place ? [aws_ecs_task_definition.current.arn] : [],
-  )
+  triggers_replace = [local.deployment_uris[local.current_version], local.admin_url]
 
   provisioner "local-exec" {
     command = "${path.module}/scripts/register.sh"
@@ -296,9 +312,9 @@ resource "terraform_data" "registration" {
       RESTATE_ADMIN_URL   = local.admin_url
       RESTATE_ADMIN_TOKEN = nonsensitive(var.restate_admin_token)
       DEPLOYMENT_URI      = local.deployment_uris[local.current_version]
+      METADATA            = jsonencode(local.current_metadata)
       BREAKING            = tostring(var.breaking)
       PROMOTE             = tostring(local.promote)
-      REDISCOVER          = tostring(var.rediscover_in_place)
       TIMEOUT_SECONDS     = tostring(var.registration_timeout_seconds)
     }
   }

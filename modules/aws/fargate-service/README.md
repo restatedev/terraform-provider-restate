@@ -7,7 +7,7 @@ certificates.
 
 ## How versions work
 
-Each version is one ECS service, `<name>--<version>`, connected under the same tunnel name and registered as one
+Each version is one ECS service, `<name>-<version>`, connected under the same tunnel name and registered as one
 Restate deployment. The version key decides when a change cuts a new version and when it rolls the current one in
 place. There are two ways to set it.
 
@@ -35,13 +35,20 @@ latest for B, so going back to `v1` finds it already latest and does not promote
 With a fixed `service_version`, change the key when a change would break in-flight invocations, for example by
 reordering `ctx.run`, sleeps, state access or awakeables, or by removing a handler. Change it too when you add a
 handler or upgrade the SDK to a new service protocol version: an in-place roll does not tell Restate about either.
-`rediscover_in_place = true` instead makes every in-place roll re-discover the deployment, so handlers added in place
-become callable. Re-discovery overwrites the deployment's schema without Restate's compatibility checks, so a handler
-removed in place then breaks the invocations that call it. `breaking` only applies to new versions.
+`breaking` only applies to new versions.
 
 ## Pruning
 
-Every plan asks Restate which of this module's deployments still matter, and keeps only those:
+The module registers each deployment with this metadata, and finds its versions in Restate by it:
+
+| Key | Value |
+| --- | --- |
+| `restate.dev/fargate-service` | `name` |
+| `restate.dev/fargate-version` | the version key |
+| `restate.dev/fargate-cluster` | `cluster_arn` |
+
+Deployments without these keys, or with another name or cluster, are left alone. Every plan asks Restate which of
+this module's deployments still matter, and keeps only those:
 
 | Version state in Restate | ECS service |
 | --- | --- |
@@ -118,7 +125,7 @@ environment path.
 ## Things to know
 
 - Every task definition revision is kept (`skip_destroy`). A superseded version keeps the revision its ECS service runs,
-  read back from ECS, so a circuit-breaker rollback is respected. Each version has its own family, `<name>--<version>`.
+  read back from ECS, so a circuit-breaker rollback is respected. Each version has its own family, `<name>-<version>`.
 - To destroy the whole module, apply `force_destroy = true` first, then destroy. Without it the apply-time check
   refuses to deregister the current version, which is still the latest for its services. With it, every version's
   deployment is force-deleted, including any with invocations in flight.
@@ -127,7 +134,12 @@ environment path.
 - Changing `name` or `cluster_arn` replaces every version's ECS service, superseded ones included, and so does adding
   or removing `capacity_provider_strategy` (it switches the services between a launch type and capacity providers).
   Treat these as fixed. To move to a new cluster, add a second module instance with a different `name` and let the
-  first drain: the instances find their versions by name, so two instances must not share one.
+  first drain. Two instances in one environment must not share a `name`, even in different clusters, because their
+  tunnel names would collide.
+- Names and version keys join with a single hyphen, so `checkout` at version `rc-1` and `checkout-rc` at version `1`
+  both get the tunnel name and ECS service `checkout-rc-1`. The plan fails if Restate already has a deployment at the
+  current version's URL that another instance registered, or that was registered by hand. Avoid names that are a
+  prefix of another instance's name followed by a hyphen.
 - Every plan reads each kept version's ECS service. If one is deleted outside Terraform, plans fail until you
   deregister that version's deployment from Restate by hand.
 - Deregistration uses the admin key stored by the last apply. To rotate it, apply the new key in a run that removes no
@@ -137,11 +149,10 @@ environment path.
 ## Planned move to provider resources
 
 The module calls the Admin API directly, through `data "http"` and the scripts, because the provider cannot yet do
-three things it needs. Once it can, the module will use the provider and drop `curl`, `jq` and its own admin
+two things it needs. Once it can, the module will use the provider and drop `curl`, `jq` and its own admin
 credentials:
 
 | The module needs | Provider gap |
 | --- | --- |
 | Which deployments are still the latest for a service, and how many invocations are pinned to each | A typed list data source over deployments with those two fields |
-| Re-discovering the current version after an in-place roll | `restate_deployment` re-discovers only when its configuration changes, and changing `metadata` replaces (force-deletes) it |
 | Deleting a deployment only while it is drained | A `restate_deployment` option that refuses destroy while the deployment is the latest for a service or has pinned invocations |

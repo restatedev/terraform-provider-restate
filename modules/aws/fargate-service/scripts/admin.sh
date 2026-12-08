@@ -3,7 +3,7 @@
 # admin METHOD PATH [BODY] prints the HTTP status (000 when unreachable) and leaves the body in $response. The
 # token goes to curl on stdin, so it never appears in a process listing.
 # query SQL prints the result rows as a JSON array, and fails on anything but a 200 with a row array.
-# sql_string VALUE prints VALUE as a quoted SQL string literal.
+# deployments prints every deployment as a JSON array, and fails on anything but a 200 with a deployment array.
 
 : "${RESTATE_ADMIN_URL:?}"
 
@@ -31,6 +31,12 @@ query() {
   jq -ec '.rows | arrays' "$response" || { echo "Unexpected query response: $(cat "$response")" >&2; return 1; }
 }
 
-sql_string() {
-  printf "'%s'" "${1//\'/\'\'}"
+deployments() {
+  local status
+  status="$(admin GET /deployments)"
+  if [[ "$status" != 200 ]]; then
+    echo "Listing Restate deployments failed ($status): $(cat "$response")" >&2
+    return 1
+  fi
+  jq -ec '.deployments | arrays' "$response" || { echo "Unexpected deployments response: $(cat "$response")" >&2; return 1; }
 }

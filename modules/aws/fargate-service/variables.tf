@@ -4,7 +4,7 @@ variable "name" {
 
   validation {
     condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.name))
-    error_message = "name must be lowercase letters, digits and single hyphens, so tunnel names stay DNS friendly and parse unambiguously."
+    error_message = "name must be lowercase letters, digits and single hyphens, so tunnel names stay DNS friendly."
   }
 }
 
@@ -171,31 +171,8 @@ variable "proxy_base_url" {
   }
 }
 
-variable "deployment_path" {
-  description = "What follows the tunnel name in the deployment URL. The default matches the in-process tunnel clients."
-  type        = string
-  default     = "http/in-process/9080/"
-
-  validation {
-    condition     = length(trim(var.deployment_path, "/")) > 0
-    error_message = "deployment_path must not be empty."
-  }
-}
-
 variable "breaking" {
   description = "Allow a registration that breaks the services' existing schemas, such as removing a handler."
-  type        = bool
-  default     = false
-}
-
-variable "rediscover_in_place" {
-  description = <<-EOT
-    Re-discover the current version's deployment whenever its task definition changes under the same version key, so
-    handlers added in place become callable. Re-discovery overwrites the deployment's schema and skips Restate's
-    compatibility checks, so a handler removed in place breaks the invocations that call it. Off by default: an in-place
-    roll then leaves the registration alone, and new handlers or SDK protocol upgrades need a new service_version.
-    Turning it on re-discovers the current version once, on that apply.
-  EOT
   type        = bool
   default     = false
 }
