@@ -206,10 +206,11 @@ resource "terraform_data" "deployment" {
 
   # Destroy-time provisioners may only read self, so everything deregistration needs is stored here.
   input = {
-    admin_url   = local.admin_url
-    admin_token = var.restate_admin_token
-    tunnel_name = local.tunnel_names[each.key]
-    ecs_service = aws_ecs_service.version[each.key].id
+    admin_url     = local.admin_url
+    admin_token   = var.restate_admin_token
+    force_destroy = var.force_destroy
+    tunnel_name   = local.tunnel_names[each.key]
+    ecs_service   = aws_ecs_service.version[each.key].id
   }
 
   provisioner "local-exec" {
@@ -219,6 +220,7 @@ resource "terraform_data" "deployment" {
       RESTATE_ADMIN_URL   = self.input.admin_url
       RESTATE_ADMIN_TOKEN = self.input.admin_token
       TUNNEL_NAME         = self.input.tunnel_name
+      FORCE_DESTROY       = tostring(self.input.force_destroy)
     }
   }
 }

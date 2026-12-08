@@ -163,6 +163,16 @@ variable "registration_timeout_seconds" {
   default     = 300
 }
 
+variable "force_destroy" {
+  description = <<-EOT
+    Let a destroy remove versions that are still the latest for a service or have pinned invocations, which breaks those
+    invocations. Pruning never needs it. Apply it as true before `terraform destroy` of the whole module: a destroy reads
+    the value the last apply stored.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

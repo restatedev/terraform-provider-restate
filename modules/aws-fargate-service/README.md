@@ -62,7 +62,7 @@ module "checkout" {
 
   restate_cloud = {
     environment_id     = "env_..."
-    region             = "eu"            # the region identifier the UI shows, BYOC included
+    region             = "eu"            # the region in tunnel.<region>.restate.cloud (DescribeEnvironment's tunnelSrv)
     signing_public_key = "publickeyv1_..."
   }
   restate_admin_token = var.restate_admin_api_key
@@ -77,6 +77,9 @@ from an ECS secret:
 connectTunnel({ services: [checkout], authToken: process.env.RESTATE_TUNNEL_API_KEY! });
 ```
 
+On BYOC clusters where Restate reaches the tunnel proxy through a cluster-internal address, the deployment URL the
+tunnel client logs differs from the derived one. Set `tunnel_proxy_url` to that URL up to the tunnel name.
+
 ## Requirements
 
 - Terraform 1.7 or later, and `curl` and `jq` where Terraform runs: registration and deregistration run as local
@@ -88,7 +91,9 @@ connectTunnel({ services: [checkout], authToken: process.env.RESTATE_TUNNEL_API_
 
 - Every task definition revision is kept (`skip_destroy`). A superseded version keeps the revision its ECS service runs,
   read back from ECS, so a circuit-breaker rollback is respected. Each version has its own family, `<name>--<version>`.
-- Destroying the module removes every version and force-deletes their deployments once the apply-time check passes.
+- To destroy the whole module, apply `force_destroy = true` first, then destroy. Without it the apply-time check
+  refuses to deregister the current version, which is still the latest for its services. With it, every version's
+  deployment is force-deleted, including any with invocations in flight.
   Deleting the `module` block instead skips deregistration (Terraform drops destroy provisioners with the
   configuration), so run `terraform destroy -target=module.<name>` first.
 - Changing `name` or `cluster_arn` replaces every version's ECS service, superseded ones included. Treat both as fixed;
