@@ -110,10 +110,11 @@ variable "enable_execute_command" {
 
 variable "restate_cloud" {
   description = <<-EOT
-    The Restate Cloud or BYOC environment, with its ID (env_...), region identifier as the UI shows it, and request
-    signing public key. The module derives the admin and tunnel URLs from it, and passes all three to the tunnel client
-    with the tunnel name (as RESTATE_INPROC_* variables). The tunnel API key stays with you: put it in an ECS secret
-    and pass it to the tunnel client yourself.
+    The Restate Cloud or BYOC environment: its ID (env_...), its region label, and its request signing public key. The
+    region label is the one in the tunnel server's host name (DescribeEnvironment's tunnelSrv, tunnel.<region>.restate.cloud),
+    which is not always the cloud provider's region ID. The module derives the admin and tunnel URLs from it, and passes
+    all three to the tunnel client with the tunnel name (as RESTATE_INPROC_* variables). The tunnel API key stays with
+    you: put it in an ECS secret and pass it to the tunnel client yourself.
   EOT
   type = object({
     environment_id     = string
@@ -124,6 +125,14 @@ variable "restate_cloud" {
   validation {
     condition     = startswith(var.restate_cloud.environment_id, "env_")
     error_message = "restate_cloud.environment_id must be the full ID, starting with env_."
+  }
+  validation {
+    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)*$", var.restate_cloud.region))
+    error_message = "restate_cloud.region must be the label in the tunnel server's host name, such as eu or us, not a URL."
+  }
+  validation {
+    condition     = startswith(var.restate_cloud.signing_public_key, "publickeyv1_")
+    error_message = "restate_cloud.signing_public_key must start with publickeyv1_."
   }
 }
 
@@ -139,20 +148,46 @@ variable "restate_admin_url" {
   default     = null
 }
 
-variable "tunnel_proxy_url" {
-  description = "Override for the tunnel proxy URL that deployment URLs start with. @default https://tunnel.<region>.restate.cloud:9080/<environment id without env_>"
+variable "proxy_base_url" {
+  description = <<-EOT
+    Where Restate reaches tunnels: scheme, host and optional port, without the environment. Leave it unset for Restate
+    Cloud. BYOC regions reach tunnels through their own proxy: pass the environment's proxyBaseUrl from
+    DescribeEnvironment (restate_cloud_environment.proxy_base_url). The port defaults to 9080.
+    @default https://tunnel.<region>.restate.cloud:9080
+  EOT
   type        = string
   default     = null
+
+  validation {
+    condition     = var.proxy_base_url == null || can(regex("^https?://[^/?#]+/?$", var.proxy_base_url))
+    error_message = "proxy_base_url must be a scheme, host and optional port, such as https://proxy.example.com:9080, with no path."
+  }
 }
 
 variable "deployment_path" {
   description = "What follows the tunnel name in the deployment URL. The default matches the in-process tunnel clients."
   type        = string
   default     = "http/in-process/9080/"
+
+  validation {
+    condition     = length(trim(var.deployment_path, "/")) > 0
+    error_message = "deployment_path must not be empty."
+  }
 }
 
 variable "breaking" {
   description = "Allow a registration that breaks the services' existing schemas, such as removing a handler."
+  type        = bool
+  default     = false
+}
+
+variable "rediscover_in_place" {
+  description = <<-EOT
+    Re-discover the current version's deployment whenever its task definition changes under the same version key, so
+    handlers added in place become callable. Re-discovery overwrites the deployment's schema and skips Restate's
+    compatibility checks, so a handler removed in place breaks the invocations that call it. Off by default: an in-place
+    roll then leaves the registration alone, and new handlers or SDK protocol upgrades need a new service_version.
+  EOT
   type        = bool
   default     = false
 }

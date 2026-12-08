@@ -76,6 +76,63 @@ run "first_version" {
     condition     = !can(jsondecode(aws_ecs_task_definition.current.container_definitions)[1].environment)
     error_message = "Other containers should be left alone."
   }
+  assert {
+    condition     = length(terraform_data.registration.triggers_replace) == 2
+    error_message = "Without rediscover_in_place, an in-place roll must not re-register the deployment."
+  }
+}
+
+run "byoc_proxy_and_null_environment" {
+  command = plan
+
+  variables {
+    proxy_base_url        = "https://proxy.acme.byoc.example/"
+    container_definitions = <<-EOT
+      [{"name": "app", "image": "example/app:1", "essential": true, "environment": null}]
+    EOT
+    rediscover_in_place   = true
+  }
+
+  assert {
+    condition     = output.current_deployment_uri == "https://proxy.acme.byoc.example:9080/201abc/checkout--v3/http/in-process/9080/"
+    error_message = "A BYOC proxy URL should get the default port and the environment slug: ${output.current_deployment_uri}"
+  }
+  assert {
+    condition     = length(jsondecode(aws_ecs_task_definition.current.container_definitions)[0].environment) == 4
+    error_message = "A null environment should be treated as empty."
+  }
+  assert {
+    condition     = length(terraform_data.registration.triggers_replace) == 3
+    error_message = "rediscover_in_place should re-register when the task definition changes."
+  }
+}
+
+run "rejects_preset_tunnel_variables" {
+  command = plan
+
+  variables {
+    container_definitions = <<-EOT
+      [{"name": "app", "image": "example/app:1", "environment": [{"name": "RESTATE_INPROC_TUNNEL_NAME", "value": "x"}]}]
+    EOT
+  }
+
+  expect_failures = [aws_ecs_task_definition.current]
+}
+
+run "rejects_region_urls_and_bad_keys" {
+  command = plan
+
+  variables {
+    restate_cloud = {
+      environment_id     = "env_201abc"
+      region             = "https://eu.restate.cloud"
+      signing_public_key = "key_123"
+    }
+    proxy_base_url  = "https://proxy.example.com:9080/201abc"
+    deployment_path = "/"
+  }
+
+  expect_failures = [var.restate_cloud, var.proxy_base_url, var.deployment_path]
 }
 
 run "previous_version_serving_older_draining_oldest_drained" {
@@ -85,22 +142,26 @@ run "previous_version_serving_older_draining_oldest_drained" {
     target = data.http.deployments
     values = {
       status_code = 200
-      response_body = jsonencode({ rows = [
-        { id = "dp_v0", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v0/http/in-process/9080/" },
-        { id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" },
-        { id = "dp_v2", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080" },
-        # Another module whose name starts with ours must not be mistaken for one of our versions.
-        { id = "dp_other", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout-eu--v1/http/in-process/9080/" },
-      ] })
+      # dp_other belongs to a module whose name starts with ours, and dp_elsewhere to this name in another
+      # environment. Neither is one of our versions.
+      response_body = <<-EOT
+        {"rows": [
+          {"id": "dp_v0", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v0/http/in-process/9080/"},
+          {"id": "dp_v1", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/"},
+          {"id": "dp_v2", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080"},
+          {"id": "dp_other", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout-eu--v1/http/in-process/9080/"},
+          {"id": "dp_elsewhere", "endpoint": "https://tunnel.eu.restate.cloud:9080/999xyz/checkout--v9/http/in-process/9080/"}
+        ]}
+      EOT
     }
   }
   override_data {
     target = data.http.latest
-    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v2" }, { deployment_id = "dp_other" }] }) }
+    values = { status_code = 200, response_body = "{\"rows\": [{\"deployment_id\": \"dp_v2\"}, {\"deployment_id\": \"dp_other\"}]}" }
   }
   override_data {
     target = data.http.pinned
-    values = { status_code = 200, response_body = jsonencode({ rows = [{ id = "dp_v1", n = 4 }, { id = "dp_other", n = 9 }] }) }
+    values = { status_code = 200, response_body = "{\"rows\": [{\"id\": \"dp_v1\", \"n\": 4}, {\"id\": \"dp_other\", \"n\": 9}]}" }
   }
   # ECS rolled v1 back to revision 1 after a failed revision 2, which is still the family's newest.
   override_data {
@@ -118,7 +179,7 @@ run "previous_version_serving_older_draining_oldest_drained" {
   }
   assert {
     condition     = keys(aws_ecs_service.version) == ["v1", "v2", "v3"]
-    error_message = "The drained v0 should be removed and checkout-eu's deployment ignored."
+    error_message = "The drained v0 should be removed, and the other module's and environment's deployments ignored."
   }
   assert {
     condition     = aws_ecs_service.version["v1"].task_definition == "arn:aws:ecs:eu-central-1:111111111111:task-definition/checkout--v1:1"
@@ -137,12 +198,12 @@ run "version_still_latest_for_a_service_it_alone_has" {
     target = data.http.deployments
     values = {
       status_code   = 200
-      response_body = jsonencode({ rows = [{ id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" }] })
+      response_body = "{\"rows\": [{\"id\": \"dp_v1\", \"endpoint\": \"https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/\"}]}"
     }
   }
   override_data {
     target = data.http.latest
-    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v1" }] }) }
+    values = { status_code = 200, response_body = "{\"rows\": [{\"deployment_id\": \"dp_v1\"}]}" }
   }
 
   assert {
@@ -172,20 +233,22 @@ run "rejects_reusing_a_superseded_version" {
   override_data {
     target = data.http.deployments
     values = {
-      status_code = 200
-      response_body = jsonencode({ rows = [
-        { id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" },
-        { id = "dp_v2", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080/" },
-      ] })
+      status_code   = 200
+      response_body = <<-EOT
+        {"rows": [
+          {"id": "dp_v1", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/"},
+          {"id": "dp_v2", "endpoint": "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080/"}
+        ]}
+      EOT
     }
   }
   override_data {
     target = data.http.latest
-    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v2" }] }) }
+    values = { status_code = 200, response_body = "{\"rows\": [{\"deployment_id\": \"dp_v2\"}]}" }
   }
   override_data {
     target = data.http.pinned
-    values = { status_code = 200, response_body = jsonencode({ rows = [{ id = "dp_v1", n = 1 }] }) }
+    values = { status_code = 200, response_body = "{\"rows\": [{\"id\": \"dp_v1\", \"n\": 1}]}" }
   }
 
   expect_failures = [aws_ecs_task_definition.current]

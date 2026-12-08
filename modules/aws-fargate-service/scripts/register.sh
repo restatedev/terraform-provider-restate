@@ -2,33 +2,16 @@
 # Registers DEPLOYMENT_URI with Restate, or re-discovers it if it is already registered. Retries until the tunnel
 # client in the new tasks has connected, or TIMEOUT_SECONDS pass.
 set -euo pipefail
+source "$(dirname "$0")/admin.sh"
 
-: "${RESTATE_ADMIN_URL:?}" "${DEPLOYMENT_URI:?}"
+: "${DEPLOYMENT_URI:?}"
 BREAKING="${BREAKING:-false}"
 TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-300}"
 
-auth=()
-if [[ -n "${RESTATE_ADMIN_TOKEN:-}" ]]; then
-  auth=(-H "Authorization: Bearer ${RESTATE_ADMIN_TOKEN}")
-fi
-
-admin() {
-  local method="$1" path="$2" body="${3:-}"
-  local args=(-sS --max-time 30 -o "$response" -w '%{http_code}' -X "$method" ${auth[@]+"${auth[@]}"}
-    -H 'Content-Type: application/json' -H 'Accept: application/json' "${RESTATE_ADMIN_URL}${path}")
-  [[ -n "$body" ]] && args+=(-d "$body")
-  curl "${args[@]}" || true
-}
-
-response="$(mktemp "${TMPDIR:-/tmp}/restate-admin.XXXXXX")"
-trap 'rm -f "$response"' EXIT
-
 existing_deployment_id() {
-  local sql status
-  sql="SELECT id FROM sys_deployment WHERE endpoint = '${DEPLOYMENT_URI}' OR endpoint = '${DEPLOYMENT_URI%/}'"
-  status="$(admin POST /query "$(jq -cn --arg q "$sql" '{query: $q}')")"
-  [[ "$status" == 200 ]] || { echo "Restate admin query failed ($status): $(cat "$response")" >&2; return 1; }
-  jq -er '.rows | arrays | (.[0].id // "")' "$response" || { echo "Unexpected query response: $(cat "$response")" >&2; return 1; }
+  local rows
+  rows="$(query "SELECT id FROM sys_deployment WHERE endpoint IN ($(sql_string "$DEPLOYMENT_URI"), $(sql_string "${DEPLOYMENT_URI%/}"))")"
+  jq -r '.[0].id // ""' <<<"$rows"
 }
 
 deadline=$((SECONDS + TIMEOUT_SECONDS))
@@ -48,9 +31,10 @@ while :; do
       echo "${action} ${DEPLOYMENT_URI}: ${summary}"
       exit 0
     fi
-    # A conflict is a schema Restate refuses, such as a breaking change; retrying cannot fix it.
-    if [[ "$status" == 409 ]]; then
-      echo "Restate refused ${DEPLOYMENT_URI} (409): $(cat "$response")" >&2
+    # Restate answers 500 while it cannot reach the deployment, which is what a tunnel that has not connected yet looks
+    # like. A 4xx is a refusal retrying cannot fix: a bad key, or a schema change Restate will not accept.
+    if [[ "$status" =~ ^4 && "$status" != 408 && "$status" != 429 ]]; then
+      echo "Restate refused ${DEPLOYMENT_URI} (${status}): $(cat "$response")" >&2
       exit 1
     fi
     echo "Attempt ${attempt}: registering ${DEPLOYMENT_URI} returned ${status}: $(cat "$response")" >&2

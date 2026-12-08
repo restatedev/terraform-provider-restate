@@ -11,13 +11,19 @@ You choose the version key (`service_version`). Changing it cuts a new version; 
 
 | You change | What happens on apply |
 | --- | --- |
-| The image or task settings, same `service_version` | The current ECS service rolls in place, and Restate re-discovers the deployment, so new handlers become callable. In-flight invocations continue on the new tasks, so the change must keep journaled steps compatible. |
+| The image or task settings, same `service_version` | The current ECS service rolls in place. The Restate deployment stays as registered. In-flight invocations continue on the new tasks, so the change must keep journaled steps compatible. |
 | `service_version` | A new ECS service `<name>--<version>` starts under tunnel `<name>--<version>` and is registered as a new Restate deployment. New invocations go to it. Older versions keep running for the invocations pinned to them. |
 
 Bump `service_version` when a change would break in-flight invocations, for example reordering `ctx.run`, sleeps,
-state access or awakeables, or removing a handler. An in-place roll overwrites the deployment's schema without
-Restate's breaking-change check, so `breaking` only applies to new versions. Keys cannot be reused: the plan fails if
-`service_version` names a version a newer one has superseded. To roll back, release the old code under a new key. The example shows two ways to derive it: a version file next to the
+state access or awakeables, or removing a handler. Bump it too when you add a handler or upgrade the SDK to a new
+service protocol version: an in-place roll does not tell Restate about either.
+
+`rediscover_in_place = true` makes every in-place roll re-discover the deployment, so handlers added in place become
+callable. Re-discovery overwrites the deployment's schema without Restate's compatibility checks, so a handler removed
+in place then breaks the invocations that call it. `breaking` only applies to new versions.
+
+Keys cannot be reused: the plan fails if `service_version` names a version a newer one has superseded. To roll back,
+release the old code under a new key. The example shows two ways to derive the key: a version file next to the
 handlers, or a hash of the handler sources.
 
 ## Pruning
@@ -62,7 +68,7 @@ module "checkout" {
 
   restate_cloud = {
     environment_id     = "env_..."
-    region             = "eu"            # the region in tunnel.<region>.restate.cloud (DescribeEnvironment's tunnelSrv)
+    region             = "eu"            # the label in tunnel.<region>.restate.cloud (DescribeEnvironment's tunnelSrv)
     signing_public_key = "publickeyv1_..."
   }
   restate_admin_token = var.restate_admin_api_key
@@ -77,13 +83,19 @@ from an ECS secret:
 connectTunnel({ services: [checkout], authToken: process.env.RESTATE_TUNNEL_API_KEY! });
 ```
 
-On BYOC clusters where Restate reaches the tunnel proxy through a cluster-internal address, the deployment URL the
-tunnel client logs differs from the derived one. Set `tunnel_proxy_url` to that URL up to the tunnel name.
+`restate_cloud.region` is the label in the tunnel server's host name, which can differ from the region ID the Cloud
+API reports (a dev environment in `eu-central-1` connects to `tunnel.dev.restate.cloud`). Take it from
+DescribeEnvironment's `tunnelSrv`.
+
+A BYOC region reaches tunnels through its own proxy, not through `tunnel.<region>.restate.cloud`. Set
+`proxy_base_url` to the environment's `proxyBaseUrl` from DescribeEnvironment
+(`restate_cloud_environment.proxy_base_url` in the provider). The module adds port 9080 if the URL has none, and the
+environment path.
 
 ## Requirements
 
-- Terraform 1.7 or later, and `curl` and `jq` where Terraform runs: registration and deregistration run as local
-  scripts.
+- Terraform 1.7 or later, the AWS provider 5 or later, and `curl` and `jq` where Terraform runs: registration and
+  deregistration run as local scripts.
 - An API key with admin access to the environment for `restate_admin_token`. It is stored in Terraform state.
 - Outbound access from the task subnets to the Restate tunnel servers.
 
@@ -96,8 +108,14 @@ tunnel client logs differs from the derived one. Set `tunnel_proxy_url` to that 
   deployment is force-deleted, including any with invocations in flight.
   Deleting the `module` block instead skips deregistration (Terraform drops destroy provisioners with the
   configuration), so run `terraform destroy -target=module.<name>` first.
-- Changing `name` or `cluster_arn` replaces every version's ECS service, superseded ones included. Treat both as fixed;
-  move to a new cluster with a second module instance and let the first drain.
+- Changing `name` or `cluster_arn` replaces every version's ECS service, superseded ones included, and so does adding
+  or removing `capacity_provider_strategy` (it switches the services between a launch type and capacity providers).
+  Treat these as fixed. To move to a new cluster, add a second module instance with a different `name` and let the
+  first drain: the instances find their versions by name, so two instances must not share one.
+- Every plan reads each kept version's ECS service. If one is deleted outside Terraform, plans fail until you
+  deregister that version's deployment from Restate by hand.
+- Deregistration uses the admin key stored by the last apply. To rotate it, apply the new key in a run that removes no
+  version, and revoke the old key afterwards.
 - `desired_count` is managed by Terraform. Application Auto Scaling on these services is not supported yet.
 
 ## Planned move to provider resources

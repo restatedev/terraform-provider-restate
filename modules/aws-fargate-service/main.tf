@@ -8,10 +8,13 @@ locals {
     var.restate_admin_url,
     "https://${local.environment_slug}.env.${var.restate_cloud.region}.restate.cloud:9070",
   ), "/")
-  tunnel_proxy_url = trimsuffix(coalesce(
-    var.tunnel_proxy_url,
-    "https://tunnel.${var.restate_cloud.region}.restate.cloud:9080/${local.environment_slug}",
-  ), "/")
+  proxy_base_url = trimsuffix(coalesce(var.proxy_base_url, "https://tunnel.${var.restate_cloud.region}.restate.cloud"), "/")
+  proxy_url = (
+    can(regex("^https?://[^/]+:[0-9]+$", local.proxy_base_url))
+    ? local.proxy_base_url
+    : "${local.proxy_base_url}:9080"
+  )
+  deployment_path = trimprefix(var.deployment_path, "/")
   admin_headers = {
     "Content-Type" = "application/json"
     Accept         = "application/json"
@@ -19,8 +22,11 @@ locals {
   }
 
   # The double hyphen cannot occur in name or service_version, so a tunnel name parses back into exactly one version.
+  # Anchoring on the environment slug keeps deployments of the same name in another environment, or behind another
+  # proxy path, out of this module's view.
   separator       = "--"
-  version_pattern = "/${var.name}${local.separator}([a-z0-9]+(?:-[a-z0-9]+)*)/"
+  endpoint_prefix = "/${local.environment_slug}/${var.name}${local.separator}"
+  version_pattern = "${local.endpoint_prefix}([a-z0-9]+(?:-[a-z0-9]+)*)/"
 }
 
 data "http" "deployments" {
@@ -28,7 +34,7 @@ data "http" "deployments" {
   method          = "POST"
   request_headers = local.admin_headers
   request_body = jsonencode({
-    query = "SELECT id, endpoint FROM sys_deployment WHERE endpoint LIKE '%/${var.name}${local.separator}%'"
+    query = "SELECT id, endpoint FROM sys_deployment WHERE endpoint LIKE '%${local.endpoint_prefix}%'"
   })
 
   lifecycle {
@@ -101,13 +107,22 @@ locals {
   )
   superseded = { for version, role in local.roles : version => role if role != "current" }
 
-  tunnel_names    = { for version in keys(local.roles) : version => "${var.name}${local.separator}${version}" }
-  deployment_uris = { for version, tunnel in local.tunnel_names : version => "${local.tunnel_proxy_url}/${tunnel}/${var.deployment_path}" }
+  tunnel_names = { for version in keys(local.roles) : version => "${var.name}${local.separator}${version}" }
+  deployment_uris = {
+    for version, tunnel in local.tunnel_names :
+    version => "${local.proxy_url}/${local.environment_slug}/${tunnel}/${local.deployment_path}"
+  }
 
+  container_definitions = jsondecode(var.container_definitions)
+  app_container_env_names = flatten([
+    for container in local.container_definitions : [
+      for variable in try(container.environment, null) == null ? [] : container.environment : variable.name
+    ] if container.name == var.container_name
+  ])
   current_container_definitions = [
-    for container in jsondecode(var.container_definitions) : merge(container, {
+    for container in local.container_definitions : merge(container, {
       for key, value in {
-        environment = concat(try(container.environment, []), [
+        environment = concat(try(container.environment, null) == null ? [] : container.environment, [
           { name = "RESTATE_INPROC_TUNNEL_NAME", value = local.tunnel_names[var.service_version] },
           { name = "RESTATE_INPROC_ENVIRONMENT_ID", value = var.restate_cloud.environment_id },
           { name = "RESTATE_INPROC_CLOUD_REGION", value = var.restate_cloud.region },
@@ -143,12 +158,16 @@ resource "aws_ecs_task_definition" "current" {
 
   lifecycle {
     precondition {
-      condition     = !contains(keys(local.registered_versions), var.service_version) || local.registered_versions[var.service_version].latest
+      condition     = try(local.registered_versions[var.service_version].latest, true)
       error_message = "Version ${var.service_version} was superseded by a newer version. Version keys cannot be reused: pick a new one to roll back."
     }
     precondition {
-      condition     = contains([for c in jsondecode(var.container_definitions) : c.name], var.container_name)
+      condition     = contains([for c in local.container_definitions : c.name], var.container_name)
       error_message = "container_definitions has no container named ${var.container_name}."
+    }
+    precondition {
+      condition     = length([for n in local.app_container_env_names : n if startswith(n, "RESTATE_INPROC_")]) == 0
+      error_message = "Container ${var.container_name} sets RESTATE_INPROC_* variables itself. The module sets them; remove them from container_definitions."
     }
   }
 }
@@ -206,35 +225,41 @@ resource "terraform_data" "deployment" {
 
   # Destroy-time provisioners may only read self, so everything deregistration needs is stored here.
   input = {
-    admin_url     = local.admin_url
-    admin_token   = var.restate_admin_token
-    force_destroy = var.force_destroy
-    tunnel_name   = local.tunnel_names[each.key]
-    ecs_service   = aws_ecs_service.version[each.key].id
+    admin_url         = local.admin_url
+    admin_token       = var.restate_admin_token
+    force_destroy     = var.force_destroy
+    tunnel_name       = local.tunnel_names[each.key]
+    endpoint_fragment = "/${local.environment_slug}/${local.tunnel_names[each.key]}/"
+    ecs_service       = aws_ecs_service.version[each.key].id
   }
 
+  # Terraform hides a provisioner's output when its environment holds a sensitive value, which would hide why a
+  # deregistration failed. The scripts never print the token.
   provisioner "local-exec" {
     when    = destroy
     command = "${path.module}/scripts/deregister.sh"
     environment = {
       RESTATE_ADMIN_URL   = self.input.admin_url
-      RESTATE_ADMIN_TOKEN = self.input.admin_token
-      TUNNEL_NAME         = self.input.tunnel_name
+      RESTATE_ADMIN_TOKEN = nonsensitive(self.input.admin_token)
+      ENDPOINT_FRAGMENT   = try(self.input.endpoint_fragment, "/${self.input.tunnel_name}/")
       FORCE_DESTROY       = tostring(self.input.force_destroy)
     }
   }
 }
 
-# Registers the current version once its tasks are up, and re-discovers it whenever its task definition changes under
-# the same version key, so handlers added in place become callable. Replacing this resource never deregisters anything.
+# Registers the current version once its tasks are up. With rediscover_in_place it also re-discovers the deployment
+# whenever the task definition changes under the same version key. Replacing this resource never deregisters anything.
 resource "terraform_data" "registration" {
-  triggers_replace = [aws_ecs_task_definition.current.arn, local.deployment_uris[var.service_version], local.admin_url]
+  triggers_replace = concat(
+    [local.deployment_uris[var.service_version], local.admin_url],
+    var.rediscover_in_place ? [aws_ecs_task_definition.current.arn] : [],
+  )
 
   provisioner "local-exec" {
     command = "${path.module}/scripts/register.sh"
     environment = {
       RESTATE_ADMIN_URL   = local.admin_url
-      RESTATE_ADMIN_TOKEN = var.restate_admin_token
+      RESTATE_ADMIN_TOKEN = nonsensitive(var.restate_admin_token)
       DEPLOYMENT_URI      = local.deployment_uris[var.service_version]
       BREAKING            = tostring(var.breaking)
       TIMEOUT_SECONDS     = tostring(var.registration_timeout_seconds)
