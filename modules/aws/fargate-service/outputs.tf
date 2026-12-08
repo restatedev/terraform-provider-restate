@@ -1,9 +1,9 @@
 output "current_tunnel_name" {
-  value = local.tunnel_names[var.service_version]
+  value = local.tunnel_names[local.current_version]
 }
 
 output "current_deployment_uri" {
-  value = local.deployment_uris[var.service_version]
+  value = local.deployment_uris[local.current_version]
 }
 
 output "current_task_definition_arn" {
@@ -19,4 +19,14 @@ output "versions" {
       tunnel_name = local.tunnel_names[version]
     }
   }
+}
+
+output "current_version" {
+  description = "The version key of this apply: service_version, or the hash derived from the task settings when it is unset."
+  value       = local.current_version
+}
+
+output "promoted" {
+  description = "Whether this apply rolls back to a version that was still registered, promoting it to latest again."
+  value       = local.promote
 }

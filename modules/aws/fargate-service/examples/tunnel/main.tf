@@ -50,17 +50,15 @@ module "checkout" {
 
   name = "checkout"
 
-  # Cut a new version when a change would break in-flight invocations, for example by bumping a file the Restate
-  # handlers live next to:
+  # service_version is unset, so the module derives the version key from the task settings: every new image digest
+  # cuts a new version, and setting the image back to an earlier, still-registered digest rolls back to it.
   #
-  #   service_version = trimspace(file("${path.module}/../../services/checkout/RESTATE_VERSION"))
-  #
-  # or by hashing the handler sources, so any change to them cuts one:
+  # When the image also carries much besides the Restate handlers, key versions on the handler sources instead, so
+  # only handler changes cut one and every other image change rolls the current version in place:
   #
   #   service_version = substr(sha256(join("", [
   #     for f in sort(fileset("${path.module}/src/restate", "**")) : filesha256("${path.module}/src/restate/${f}")
   #   ])), 0, 12)
-  service_version = "v1"
 
   cluster_arn        = var.cluster_arn
   subnet_ids         = var.subnet_ids

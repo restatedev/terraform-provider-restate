@@ -7,24 +7,35 @@ certificates.
 
 ## How versions work
 
-You choose the version key (`service_version`). Changing it cuts a new version; changing anything else does not.
+Each version is one ECS service, `<name>--<version>`, connected under the same tunnel name and registered as one
+Restate deployment. The version key decides when a change cuts a new version and when it rolls the current one in
+place. There are two ways to set it.
 
-| You change | What happens on apply |
+| Mode | When to use it | What cuts a new version |
+| --- | --- | --- |
+| Leave `service_version` unset (default) | The image holds the Restate service and little else, pinned by digest | Any change to what the tasks run: the container definitions (image included), task size, roles, CPU architecture, or the Restate environment and URLs. The key is a 12-character hash of these. Scaling, tags, networking and exec access do not count. |
+| Set `service_version` to a hash of the Restate handler sources | One image ships the handlers with much else, as in a monorepo, and changes many times a day | Only a change to the handler sources. Every other image change rolls the current version in place. |
+
+The second mode suits images that change often for reasons unrelated to Restate. Compute the key in CI or with
+`fileset`, as the example shows, so that it follows the code and nobody has to decide when to bump it.
+
+| On apply | What happens |
 | --- | --- |
-| The image or task settings, same `service_version` | The current ECS service rolls in place. The Restate deployment stays as registered. In-flight invocations continue on the new tasks, so the change must keep journaled steps compatible. |
-| `service_version` | A new ECS service `<name>--<version>` starts under tunnel `<name>--<version>` and is registered as a new Restate deployment. New invocations go to it. Older versions keep running for the invocations pinned to them. |
+| New version key | A new ECS service starts under a new tunnel name and is registered as a new Restate deployment. New invocations go to it. Older versions keep running for the invocations pinned to them. |
+| Same key, other changes | The current ECS service rolls in place. The Restate deployment stays as registered, so in-flight invocations continue on the new tasks: the change must keep journaled steps compatible. |
+| A key that is still registered but superseded (A, then B, then A again) | A rollback. Restate promotes A's deployment to latest again, keeping its deployment ID and every invocation pinned to it, and B drains like any superseded version. |
 
-Bump `service_version` when a change would break in-flight invocations, for example reordering `ctx.run`, sleeps,
-state access or awakeables, or removing a handler. Bump it too when you add a handler or upgrade the SDK to a new
-service protocol version: an in-place roll does not tell Restate about either.
+Rolling back registers A again with Restate's `force` flag. It is the only way to make an existing deployment the
+latest again, and it skips Restate's compatibility checks, which is what reversing a change needs. If a version
+outside this module holds the latest deployment of the services instead, the plan fails rather than take them back.
+The `restate-operator` handles rollbacks the same way.
 
-`rediscover_in_place = true` makes every in-place roll re-discover the deployment, so handlers added in place become
-callable. Re-discovery overwrites the deployment's schema without Restate's compatibility checks, so a handler removed
-in place then breaks the invocations that call it. `breaking` only applies to new versions.
-
-Keys cannot be reused: the plan fails if `service_version` names a version a newer one has superseded. To roll back,
-release the old code under a new key. The example shows two ways to derive the key: a version file next to the
-handlers, or a hash of the handler sources.
+With a fixed `service_version`, change the key when a change would break in-flight invocations, for example by
+reordering `ctx.run`, sleeps, state access or awakeables, or by removing a handler. Change it too when you add a
+handler or upgrade the SDK to a new service protocol version: an in-place roll does not tell Restate about either.
+`rediscover_in_place = true` instead makes every in-place roll re-discover the deployment, so handlers added in place
+become callable. Re-discovery overwrites the deployment's schema without Restate's compatibility checks, so a handler
+removed in place then breaks the invocations that call it. `breaking` only applies to new versions.
 
 ## Pruning
 
@@ -32,7 +43,7 @@ Every plan asks Restate which of this module's deployments still matter, and kee
 
 | Version state in Restate | ECS service |
 | --- | --- |
-| Current `service_version` | `desired_count` tasks |
+| Current version | `desired_count` tasks |
 | Still the latest deployment of some service (the previous version, until its successor is registered) | `desired_count` tasks |
 | Superseded, with invocations still pinned to it | `superseded_desired_count` tasks (at least 1, so suspended invocations resume) |
 | Superseded with nothing pinned, or never registered | Deregistered from Restate, then deleted |
@@ -53,8 +64,8 @@ See [examples/tunnel](examples/tunnel/main.tf). In short:
 module "checkout" {
   source = "git::https://github.com/restatedev/terraform-provider-restate.git//modules/aws/fargate-service?ref=<commit>"
 
-  name            = "checkout"
-  service_version = "v1"
+  name = "checkout"
+  # service_version unset: each change to the task settings cuts a version. See "How versions work".
 
   cluster_arn        = aws_ecs_cluster.main.arn
   subnet_ids         = var.private_subnet_ids

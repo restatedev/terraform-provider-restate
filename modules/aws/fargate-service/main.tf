@@ -21,6 +21,23 @@ locals {
     Authorization  = "Bearer ${var.restate_admin_token}"
   }
 
+  # Without a service_version, the version key is a hash of what the tasks run and where they connect, so any change to
+  # those cuts a new version and nothing else does. The parsed container definitions are hashed, so reformatting the
+  # JSON changes nothing.
+  container_definitions = jsondecode(var.container_definitions)
+  derived_version = substr(sha256(jsonencode({
+    container_definitions = local.container_definitions
+    cpu                   = var.cpu
+    memory                = var.memory
+    cpu_architecture      = var.cpu_architecture
+    execution_role_arn    = var.execution_role_arn
+    task_role_arn         = var.task_role_arn
+    restate_cloud         = var.restate_cloud
+    proxy_url             = local.proxy_url
+    deployment_path       = local.deployment_path
+  })), 0, 12)
+  current_version = coalesce(var.service_version, local.derived_version)
+
   # The double hyphen cannot occur in name or service_version, so a tunnel name parses back into exactly one version.
   # Anchoring on the environment slug keeps deployments of the same name in another environment, or behind another
   # proxy path, out of this module's view.
@@ -94,6 +111,15 @@ locals {
     }
   }
 
+  # A current version that is registered but no longer the latest is a rollback (A, B, then A again) when another of
+  # this module's versions holds latest: registration promotes it back. When none does, something outside this module
+  # took the services over, and the precondition on the task definition refuses rather than fight it.
+  current_registration = lookup(local.registered_versions, local.current_version, null)
+  another_version_is_latest = anytrue([
+    for version, state in local.registered_versions : state.latest if version != local.current_version
+  ])
+  promote = local.current_registration != null && !try(local.current_registration.latest, true) && local.another_version_is_latest
+
   # current: this apply's version. serving: an older version that is still the latest deployment of some service, which
   # includes the previous version during the apply that registers its successor. draining: no longer latest anywhere,
   # but invocations are pinned to it. A version that is none of these is removed.
@@ -103,7 +129,7 @@ locals {
       version => state.latest ? "serving" : "draining"
       if state.latest || state.pinned > 0
     },
-    { (var.service_version) = "current" },
+    { (local.current_version) = "current" },
   )
   superseded = { for version, role in local.roles : version => role if role != "current" }
 
@@ -116,12 +142,11 @@ locals {
   # The tunnel client settings the module owns. Callers may still set the client's other variables, such as
   # RESTATE_INPROC_AUTH_TOKEN_FILE.
   tunnel_client_environment = [
-    { name = "RESTATE_INPROC_TUNNEL_NAME", value = local.tunnel_names[var.service_version] },
+    { name = "RESTATE_INPROC_TUNNEL_NAME", value = local.tunnel_names[local.current_version] },
     { name = "RESTATE_INPROC_ENVIRONMENT_ID", value = var.restate_cloud.environment_id },
     { name = "RESTATE_INPROC_CLOUD_REGION", value = var.restate_cloud.region },
     { name = "RESTATE_INPROC_SIGNING_PUBLIC_KEY", value = var.restate_cloud.signing_public_key },
   ]
-  container_definitions = jsondecode(var.container_definitions)
   caller_set_tunnel_client_variables = setintersection(
     toset(flatten([
       for container in local.container_definitions : [
@@ -148,7 +173,7 @@ locals {
 # ECS service runs today, which is read back from the service itself (after a circuit-breaker rollback it is not the
 # family's newest revision).
 resource "aws_ecs_task_definition" "current" {
-  family                   = local.tunnel_names[var.service_version]
+  family                   = local.tunnel_names[local.current_version]
   container_definitions    = jsonencode(local.current_container_definitions)
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
@@ -163,12 +188,12 @@ resource "aws_ecs_task_definition" "current" {
     cpu_architecture        = var.cpu_architecture
   }
 
-  tags = merge(local.common_tags, { "restate:version" = var.service_version })
+  tags = merge(local.common_tags, { "restate:version" = local.current_version })
 
   lifecycle {
     precondition {
-      condition     = try(local.registered_versions[var.service_version].latest, true)
-      error_message = "Version ${var.service_version} was superseded by a newer version. Version keys cannot be reused: pick a new one to roll back."
+      condition     = try(local.registered_versions[local.current_version].latest, true) || local.another_version_is_latest
+      error_message = "Version ${local.current_version} is registered but superseded, and none of this module's versions is the latest deployment of its services, so another deployment outside this module serves them. Refusing to take them back."
     }
     precondition {
       condition     = contains([for c in local.container_definitions : c.name], var.container_name)
@@ -255,11 +280,12 @@ resource "terraform_data" "deployment" {
   }
 }
 
-# Registers the current version once its tasks are up. With rediscover_in_place it also re-discovers the deployment
-# whenever the task definition changes under the same version key. Replacing this resource never deregisters anything.
+# Registers the current version once its tasks are up, or promotes it back to latest on a rollback. With
+# rediscover_in_place it also re-discovers the deployment whenever the task definition changes under the same version
+# key. Replacing this resource never deregisters anything.
 resource "terraform_data" "registration" {
   triggers_replace = concat(
-    [local.deployment_uris[var.service_version], local.admin_url],
+    [local.deployment_uris[local.current_version], local.admin_url],
     var.rediscover_in_place ? [aws_ecs_task_definition.current.arn] : [],
   )
 
@@ -268,8 +294,10 @@ resource "terraform_data" "registration" {
     environment = {
       RESTATE_ADMIN_URL   = local.admin_url
       RESTATE_ADMIN_TOKEN = nonsensitive(var.restate_admin_token)
-      DEPLOYMENT_URI      = local.deployment_uris[var.service_version]
+      DEPLOYMENT_URI      = local.deployment_uris[local.current_version]
       BREAKING            = tostring(var.breaking)
+      PROMOTE             = tostring(local.promote)
+      REDISCOVER          = tostring(var.rediscover_in_place)
       TIMEOUT_SECONDS     = tostring(var.registration_timeout_seconds)
     }
   }

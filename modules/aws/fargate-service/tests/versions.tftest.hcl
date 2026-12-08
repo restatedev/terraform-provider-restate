@@ -224,7 +224,7 @@ run "restate_unreachable_fails_the_plan" {
   expect_failures = [data.http.deployments]
 }
 
-run "rejects_reusing_a_superseded_version" {
+run "rollback_to_superseded_version_promotes" {
   command = plan
 
   variables {
@@ -252,7 +252,117 @@ run "rejects_reusing_a_superseded_version" {
     values = { status_code = 200, response_body = "{\"rows\": [{\"id\": \"dp_v1\", \"n\": 1}]}" }
   }
 
+  assert {
+    condition     = output.promoted && output.versions["v1"].role == "current" && output.versions["v2"].role == "serving"
+    error_message = "Going back to v1 while v2 holds latest is a rollback: v1 is promoted, v2 keeps serving until the next apply."
+  }
+}
+
+run "rejects_promoting_when_external_deployment_is_latest" {
+  command = plan
+
+  variables {
+    service_version = "v1"
+  }
+
+  override_data {
+    target = data.http.deployments
+    values = {
+      status_code   = 200
+      response_body = "{\"rows\": [{\"id\": \"dp_v1\", \"endpoint\": \"https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/\"}]}"
+    }
+  }
+  override_data {
+    target = data.http.latest
+    values = { status_code = 200, response_body = "{\"rows\": [{\"deployment_id\": \"dp_someone_else\"}]}" }
+  }
+
   expect_failures = [aws_ecs_task_definition.current]
+}
+
+run "derived_version" {
+  command = plan
+
+  variables {
+    service_version = null
+  }
+
+  assert {
+    condition     = can(regex("^[0-9a-f]{12}$", output.current_version)) && output.current_tunnel_name == "checkout--${output.current_version}"
+    error_message = "Without service_version, the key should be a 12-character hex hash: ${output.current_version}"
+  }
+  assert {
+    condition     = !output.promoted
+    error_message = "A first version is registered, not promoted."
+  }
+}
+
+run "derived_version_ignores_scaling_tags_and_formatting" {
+  command = plan
+
+  variables {
+    service_version          = null
+    desired_count            = 5
+    superseded_desired_count = 2
+    tags                     = { team = "payments" }
+    enable_execute_command   = true
+    # The same definitions as the file's variables block, written as differently formatted JSON.
+    container_definitions = <<-EOT
+      [ {"essential": true, "name": "app", "image": "example/app:1",
+         "environment": [{"value": "info", "name": "LOG"}]},
+        {"image": "example/sidecar:1", "name": "sidecar", "essential": false} ]
+    EOT
+  }
+
+  assert {
+    condition     = output.current_version == run.derived_version.current_version
+    error_message = "Scaling, tags, exec access and JSON formatting must not cut a new version."
+  }
+}
+
+run "derived_version_changes_with_image" {
+  command = plan
+
+  variables {
+    service_version = null
+    container_definitions = jsonencode([
+      { name = "app", image = "example/app:2", essential = true, environment = [{ name = "LOG", value = "info" }] },
+      { name = "sidecar", image = "example/sidecar:1", essential = false },
+    ])
+  }
+
+  assert {
+    condition     = output.current_version != run.derived_version.current_version
+    error_message = "A new image must cut a new version."
+  }
+}
+
+run "derived_version_changes_with_task_size" {
+  command = plan
+
+  variables {
+    service_version = null
+    cpu             = 1024
+  }
+
+  assert {
+    condition     = output.current_version != run.derived_version.current_version
+    error_message = "A new task size must cut a new version."
+  }
+}
+
+run "derived_version_changes_with_proxy" {
+  command = plan
+
+  variables {
+    service_version = null
+    proxy_base_url  = "https://proxy.acme.byoc.example:9080"
+  }
+
+  assert {
+    condition     = output.current_version != run.derived_version.current_version
+    error_message = "A new proxy URL changes the deployment URL, so it must cut a new version."
+  }
 }
 
 run "rejects_ambiguous_version_keys" {

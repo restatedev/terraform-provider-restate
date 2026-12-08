@@ -14,12 +14,19 @@ variable "service_version" {
     as a new deployment, while older versions keep serving the invocations pinned to them. Changing anything else
     (the image, say) under the same key rolls the current version's ECS service in place.
 
-    Bump it when a change would break in-flight invocations, such as reordering journaled steps. Never reuse a key.
+    Leave it unset to derive the key from what the tasks run: a 12-character hash of the container definitions, the
+    task size and roles, and the Restate environment and URLs. Every new image digest then cuts a new version. Set it
+    when one image carries more than the Restate handlers, for example to a hash of the handler sources, so only
+    handler changes cut a version.
+
+    Setting it back to a version that is still registered rolls back to it: Restate promotes that deployment to latest
+    again, keeping its deployment ID and the invocations pinned to it.
   EOT
   type        = string
+  default     = null
 
   validation {
-    condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.service_version))
+    condition     = var.service_version == null || can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.service_version))
     error_message = "service_version must be lowercase letters, digits and single hyphens."
   }
 }
@@ -187,7 +194,7 @@ variable "rediscover_in_place" {
     handlers added in place become callable. Re-discovery overwrites the deployment's schema and skips Restate's
     compatibility checks, so a handler removed in place breaks the invocations that call it. Off by default: an in-place
     roll then leaves the registration alone, and new handlers or SDK protocol upgrades need a new service_version.
-    Turning it on or off re-discovers the current version once, on that apply.
+    Turning it on re-discovers the current version once, on that apply.
   EOT
   type        = bool
   default     = false
