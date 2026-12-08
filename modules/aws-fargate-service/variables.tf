@@ -187,6 +187,7 @@ variable "rediscover_in_place" {
     handlers added in place become callable. Re-discovery overwrites the deployment's schema and skips Restate's
     compatibility checks, so a handler removed in place breaks the invocations that call it. Off by default: an in-place
     roll then leaves the registration alone, and new handlers or SDK protocol upgrades need a new service_version.
+    Turning it on or off re-discovers the current version once, on that apply.
   EOT
   type        = bool
   default     = false

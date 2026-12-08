@@ -20,9 +20,20 @@ variable "security_group_ids" { type = list(string) }
 variable "execution_role_arn" { type = string }
 variable "task_role_arn" { type = string }
 
+variable "aws_region" { type = string }
+
 variable "restate_environment_id" { type = string }
-variable "restate_region" { type = string }
+variable "restate_region" {
+  description = "The label in the environment's tunnel server host name: DescribeEnvironment's tunnelSrv is tunnel.<label>.restate.cloud."
+  type        = string
+}
 variable "restate_signing_public_key" { type = string }
+
+variable "restate_proxy_base_url" {
+  description = "BYOC only: DescribeEnvironment's proxyBaseUrl. Restate Cloud environments leave it unset."
+  type        = string
+  default     = null
+}
 
 variable "restate_admin_api_key" {
   type      = string
@@ -33,8 +44,6 @@ variable "tunnel_api_key_secret_arn" {
   description = "Secrets Manager secret holding the tunnel's Restate API key. The execution role must be able to read it."
   type        = string
 }
-
-data "aws_region" "current" {}
 
 module "checkout" {
   source = "../.."
@@ -69,7 +78,7 @@ module "checkout" {
       logDriver = "awslogs"
       options = {
         awslogs-group         = "/ecs/checkout"
-        awslogs-region        = data.aws_region.current.region
+        awslogs-region        = var.aws_region
         awslogs-stream-prefix = "checkout"
         awslogs-create-group  = "true"
       }
@@ -88,6 +97,7 @@ module "checkout" {
     region             = var.restate_region
     signing_public_key = var.restate_signing_public_key
   }
+  proxy_base_url      = var.restate_proxy_base_url
   restate_admin_token = var.restate_admin_api_key
 }
 

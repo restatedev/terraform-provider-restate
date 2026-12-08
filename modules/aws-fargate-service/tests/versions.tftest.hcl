@@ -88,7 +88,8 @@ run "byoc_proxy_and_null_environment" {
   variables {
     proxy_base_url        = "https://proxy.acme.byoc.example/"
     container_definitions = <<-EOT
-      [{"name": "app", "image": "example/app:1", "essential": true, "environment": null}]
+      [{"name": "app", "image": "example/app:1", "essential": true, "environment": null,
+        "secrets": [{"name": "RESTATE_INPROC_AUTH_TOKEN_FILE", "valueFrom": "arn:aws:ssm:eu-central-1:111111111111:parameter/token-file"}]}]
     EOT
     rediscover_in_place   = true
   }
@@ -99,7 +100,7 @@ run "byoc_proxy_and_null_environment" {
   }
   assert {
     condition     = length(jsondecode(aws_ecs_task_definition.current.container_definitions)[0].environment) == 4
-    error_message = "A null environment should be treated as empty."
+    error_message = "A null environment should be treated as empty, and the caller may set the tunnel client's other variables."
   }
   assert {
     condition     = length(terraform_data.registration.triggers_replace) == 3
@@ -112,7 +113,7 @@ run "rejects_preset_tunnel_variables" {
 
   variables {
     container_definitions = <<-EOT
-      [{"name": "app", "image": "example/app:1", "environment": [{"name": "RESTATE_INPROC_TUNNEL_NAME", "value": "x"}]}]
+      [{"name": "app", "image": "example/app:1", "secrets": [{"name": "RESTATE_INPROC_TUNNEL_NAME", "valueFrom": "arn:aws:ssm:eu-central-1:111111111111:parameter/x"}]}]
     EOT
   }
 

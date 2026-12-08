@@ -113,21 +113,30 @@ locals {
     version => "${local.proxy_url}/${local.environment_slug}/${tunnel}/${local.deployment_path}"
   }
 
+  # The tunnel client settings the module owns. Callers may still set the client's other variables, such as
+  # RESTATE_INPROC_AUTH_TOKEN_FILE.
+  tunnel_client_environment = [
+    { name = "RESTATE_INPROC_TUNNEL_NAME", value = local.tunnel_names[var.service_version] },
+    { name = "RESTATE_INPROC_ENVIRONMENT_ID", value = var.restate_cloud.environment_id },
+    { name = "RESTATE_INPROC_CLOUD_REGION", value = var.restate_cloud.region },
+    { name = "RESTATE_INPROC_SIGNING_PUBLIC_KEY", value = var.restate_cloud.signing_public_key },
+  ]
   container_definitions = jsondecode(var.container_definitions)
-  app_container_env_names = flatten([
-    for container in local.container_definitions : [
-      for variable in try(container.environment, null) == null ? [] : container.environment : variable.name
-    ] if container.name == var.container_name
-  ])
+  caller_set_tunnel_client_variables = setintersection(
+    toset(flatten([
+      for container in local.container_definitions : [
+        for variable in concat(
+          try(container.environment, null) == null ? [] : container.environment,
+          try(container.secrets, null) == null ? [] : container.secrets,
+        ) : variable.name
+      ] if container.name == var.container_name
+    ])),
+    toset([for variable in local.tunnel_client_environment : variable.name]),
+  )
   current_container_definitions = [
     for container in local.container_definitions : merge(container, {
       for key, value in {
-        environment = concat(try(container.environment, null) == null ? [] : container.environment, [
-          { name = "RESTATE_INPROC_TUNNEL_NAME", value = local.tunnel_names[var.service_version] },
-          { name = "RESTATE_INPROC_ENVIRONMENT_ID", value = var.restate_cloud.environment_id },
-          { name = "RESTATE_INPROC_CLOUD_REGION", value = var.restate_cloud.region },
-          { name = "RESTATE_INPROC_SIGNING_PUBLIC_KEY", value = var.restate_cloud.signing_public_key },
-        ])
+        environment = concat(try(container.environment, null) == null ? [] : container.environment, local.tunnel_client_environment)
       } : key => value if container.name == var.container_name
     })
   ]
@@ -166,8 +175,8 @@ resource "aws_ecs_task_definition" "current" {
       error_message = "container_definitions has no container named ${var.container_name}."
     }
     precondition {
-      condition     = length([for n in local.app_container_env_names : n if startswith(n, "RESTATE_INPROC_")]) == 0
-      error_message = "Container ${var.container_name} sets RESTATE_INPROC_* variables itself. The module sets them; remove them from container_definitions."
+      condition     = length(local.caller_set_tunnel_client_variables) == 0
+      error_message = "Container ${var.container_name} sets ${join(", ", sort(local.caller_set_tunnel_client_variables))} itself. The module sets them; remove them from container_definitions."
     }
   }
 }
@@ -228,7 +237,6 @@ resource "terraform_data" "deployment" {
     admin_url         = local.admin_url
     admin_token       = var.restate_admin_token
     force_destroy     = var.force_destroy
-    tunnel_name       = local.tunnel_names[each.key]
     endpoint_fragment = "/${local.environment_slug}/${local.tunnel_names[each.key]}/"
     ecs_service       = aws_ecs_service.version[each.key].id
   }
@@ -241,7 +249,7 @@ resource "terraform_data" "deployment" {
     environment = {
       RESTATE_ADMIN_URL   = self.input.admin_url
       RESTATE_ADMIN_TOKEN = nonsensitive(self.input.admin_token)
-      ENDPOINT_FRAGMENT   = try(self.input.endpoint_fragment, "/${self.input.tunnel_name}/")
+      ENDPOINT_FRAGMENT   = self.input.endpoint_fragment
       FORCE_DESTROY       = tostring(self.input.force_destroy)
     }
   }

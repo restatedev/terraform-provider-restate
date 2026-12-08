@@ -83,6 +83,9 @@ from an ECS secret:
 connectTunnel({ services: [checkout], authToken: process.env.RESTATE_TUNNEL_API_KEY! });
 ```
 
+The plan fails if the container sets one of those four itself, in `environment` or `secrets`. The tunnel client's
+other variables, such as `RESTATE_INPROC_AUTH_TOKEN_FILE`, stay yours to set.
+
 `restate_cloud.region` is the label in the tunnel server's host name, which can differ from the region ID the Cloud
 API reports (a dev environment in `eu-central-1` connects to `tunnel.dev.restate.cloud`). Take it from
 DescribeEnvironment's `tunnelSrv`.
