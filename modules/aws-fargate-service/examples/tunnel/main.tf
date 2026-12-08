@@ -1,0 +1,96 @@
+# A Restate service on an existing ECS cluster, reached by Restate Cloud through the in-process tunnel. The service's
+# entry point passes the tunnel API key itself and leaves the rest to the RESTATE_INPROC_* variables the module sets:
+#
+#   connectTunnel({ services: [checkout], authToken: process.env.RESTATE_TUNNEL_API_KEY! });
+
+terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws" }
+  }
+}
+
+variable "image" {
+  description = "Image to run, pinned by digest. A new digest under the same version key rolls the current version in place."
+  type        = string
+}
+
+variable "cluster_arn" { type = string }
+variable "subnet_ids" { type = list(string) }
+variable "security_group_ids" { type = list(string) }
+variable "execution_role_arn" { type = string }
+variable "task_role_arn" { type = string }
+
+variable "restate_environment_id" { type = string }
+variable "restate_region" { type = string }
+variable "restate_signing_public_key" { type = string }
+
+variable "restate_admin_api_key" {
+  type      = string
+  sensitive = true
+}
+
+variable "tunnel_api_key_secret_arn" {
+  description = "Secrets Manager secret holding the tunnel's Restate API key. The execution role must be able to read it."
+  type        = string
+}
+
+data "aws_region" "current" {}
+
+module "checkout" {
+  source = "../.."
+
+  name = "checkout"
+
+  # Cut a new version when a change would break in-flight invocations, for example by bumping a file the Restate
+  # handlers live next to:
+  #
+  #   service_version = trimspace(file("${path.module}/../../services/checkout/RESTATE_VERSION"))
+  #
+  # or by hashing the handler sources, so any change to them cuts one:
+  #
+  #   service_version = substr(sha256(join("", [
+  #     for f in sort(fileset("${path.module}/src/restate", "**")) : filesha256("${path.module}/src/restate/${f}")
+  #   ])), 0, 12)
+  service_version = "v1"
+
+  cluster_arn        = var.cluster_arn
+  subnet_ids         = var.subnet_ids
+  security_group_ids = var.security_group_ids
+
+  container_name = "app"
+  container_definitions = jsonencode([{
+    name      = "app"
+    image     = var.image
+    essential = true
+    secrets   = [{ name = "RESTATE_TUNNEL_API_KEY", valueFrom = var.tunnel_api_key_secret_arn }]
+    # Leaves the tunnel client time to drain in-flight requests when ECS stops a task.
+    stopTimeout = 120
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = "/ecs/checkout"
+        awslogs-region        = data.aws_region.current.region
+        awslogs-stream-prefix = "checkout"
+        awslogs-create-group  = "true"
+      }
+    }
+  }])
+  cpu                = 512
+  memory             = 1024
+  execution_role_arn = var.execution_role_arn
+  task_role_arn      = var.task_role_arn
+
+  desired_count            = 2
+  superseded_desired_count = 1
+
+  restate_cloud = {
+    environment_id     = var.restate_environment_id
+    region             = var.restate_region
+    signing_public_key = var.restate_signing_public_key
+  }
+  restate_admin_token = var.restate_admin_api_key
+}
+
+output "versions" {
+  value = module.checkout.versions
+}

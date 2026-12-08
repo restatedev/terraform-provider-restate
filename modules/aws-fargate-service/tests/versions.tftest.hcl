@@ -1,0 +1,202 @@
+mock_provider "aws" {}
+mock_provider "http" {}
+
+variables {
+  name               = "checkout"
+  service_version    = "v3"
+  cluster_arn        = "arn:aws:ecs:eu-central-1:111111111111:cluster/restate"
+  subnet_ids         = ["subnet-1"]
+  security_group_ids = ["sg-1"]
+  container_name     = "app"
+  container_definitions = jsonencode([
+    { name = "app", image = "example/app:1", essential = true, environment = [{ name = "LOG", value = "info" }] },
+    { name = "sidecar", image = "example/sidecar:1", essential = false },
+  ])
+  cpu                      = 512
+  memory                   = 1024
+  execution_role_arn       = "arn:aws:iam::111111111111:role/exec"
+  desired_count            = 3
+  superseded_desired_count = 1
+  restate_admin_token      = "key_test"
+  restate_cloud = {
+    environment_id     = "env_201abc"
+    region             = "eu"
+    signing_public_key = "publickeyv1_test"
+  }
+}
+
+override_data {
+  target = data.http.deployments
+  values = { status_code = 200, response_body = "{\"rows\":[]}" }
+}
+
+override_data {
+  target = data.http.latest
+  values = { status_code = 200, response_body = "{\"rows\":[]}" }
+}
+
+override_data {
+  target = data.http.pinned
+  values = { status_code = 200, response_body = "{\"rows\":[]}" }
+}
+
+run "first_version" {
+  command = plan
+
+  assert {
+    condition     = keys(aws_ecs_service.version) == ["v3"]
+    error_message = "Only the current version should exist."
+  }
+  assert {
+    condition     = aws_ecs_service.version["v3"].name == "checkout--v3" && aws_ecs_service.version["v3"].desired_count == 3
+    error_message = "The current version should run desired_count tasks under its tunnel name."
+  }
+  assert {
+    condition     = output.current_deployment_uri == "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v3/http/in-process/9080/"
+    error_message = "Unexpected deployment URI: ${output.current_deployment_uri}"
+  }
+  assert {
+    condition     = aws_ecs_task_definition.current.family == "checkout--v3"
+    error_message = "Each version should get its own task definition family."
+  }
+  assert {
+    condition = (
+      { for e in jsondecode(aws_ecs_task_definition.current.container_definitions)[0].environment : e.name => e.value }
+      == {
+        LOG                               = "info"
+        RESTATE_INPROC_TUNNEL_NAME        = "checkout--v3"
+        RESTATE_INPROC_ENVIRONMENT_ID     = "env_201abc"
+        RESTATE_INPROC_CLOUD_REGION       = "eu"
+        RESTATE_INPROC_SIGNING_PUBLIC_KEY = "publickeyv1_test"
+      }
+    )
+    error_message = "The tunnel client settings should be added to the app container, keeping its own variables."
+  }
+  assert {
+    condition     = !can(jsondecode(aws_ecs_task_definition.current.container_definitions)[1].environment)
+    error_message = "Other containers should be left alone."
+  }
+}
+
+run "previous_version_serving_older_draining_oldest_drained" {
+  command = plan
+
+  override_data {
+    target = data.http.deployments
+    values = {
+      status_code = 200
+      response_body = jsonencode({ rows = [
+        { id = "dp_v0", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v0/http/in-process/9080/" },
+        { id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" },
+        { id = "dp_v2", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080" },
+        # Another module whose name starts with ours must not be mistaken for one of our versions.
+        { id = "dp_other", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout-eu--v1/http/in-process/9080/" },
+      ] })
+    }
+  }
+  override_data {
+    target = data.http.latest
+    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v2" }, { deployment_id = "dp_other" }] }) }
+  }
+  override_data {
+    target = data.http.pinned
+    values = { status_code = 200, response_body = jsonencode({ rows = [{ id = "dp_v1", n = 4 }, { id = "dp_other", n = 9 }] }) }
+  }
+  # ECS rolled v1 back to revision 1 after a failed revision 2, which is still the family's newest.
+  override_data {
+    target = data.aws_ecs_service.superseded["v1"]
+    values = { task_definition = "arn:aws:ecs:eu-central-1:111111111111:task-definition/checkout--v1:1" }
+  }
+
+  assert {
+    condition     = output.versions["v2"].role == "serving" && aws_ecs_service.version["v2"].desired_count == 3
+    error_message = "The previous version stays at full capacity until its successor is registered."
+  }
+  assert {
+    condition     = output.versions["v1"].role == "draining" && aws_ecs_service.version["v1"].desired_count == 1
+    error_message = "A superseded version with pinned invocations scales down but stays."
+  }
+  assert {
+    condition     = keys(aws_ecs_service.version) == ["v1", "v2", "v3"]
+    error_message = "The drained v0 should be removed and checkout-eu's deployment ignored."
+  }
+  assert {
+    condition     = aws_ecs_service.version["v1"].task_definition == "arn:aws:ecs:eu-central-1:111111111111:task-definition/checkout--v1:1"
+    error_message = "A superseded version keeps the revision its ECS service runs, not the family's newest."
+  }
+  assert {
+    condition     = !aws_ecs_service.version["v1"].wait_for_steady_state && aws_ecs_service.version["v3"].wait_for_steady_state
+    error_message = "Only the current version should block the apply until steady."
+  }
+}
+
+run "version_still_latest_for_a_service_it_alone_has" {
+  command = plan
+
+  override_data {
+    target = data.http.deployments
+    values = {
+      status_code   = 200
+      response_body = jsonencode({ rows = [{ id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" }] })
+    }
+  }
+  override_data {
+    target = data.http.latest
+    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v1" }] }) }
+  }
+
+  assert {
+    condition     = output.versions["v1"].role == "serving"
+    error_message = "A version that is still the latest for some service must keep serving, pinned or not."
+  }
+}
+
+run "restate_unreachable_fails_the_plan" {
+  command = plan
+
+  override_data {
+    target = data.http.deployments
+    values = { status_code = 401, response_body = "unauthorized" }
+  }
+
+  expect_failures = [data.http.deployments]
+}
+
+run "rejects_reusing_a_superseded_version" {
+  command = plan
+
+  variables {
+    service_version = "v1"
+  }
+
+  override_data {
+    target = data.http.deployments
+    values = {
+      status_code = 200
+      response_body = jsonencode({ rows = [
+        { id = "dp_v1", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v1/http/in-process/9080/" },
+        { id = "dp_v2", endpoint = "https://tunnel.eu.restate.cloud:9080/201abc/checkout--v2/http/in-process/9080/" },
+      ] })
+    }
+  }
+  override_data {
+    target = data.http.latest
+    values = { status_code = 200, response_body = jsonencode({ rows = [{ deployment_id = "dp_v2" }] }) }
+  }
+  override_data {
+    target = data.http.pinned
+    values = { status_code = 200, response_body = jsonencode({ rows = [{ id = "dp_v1", n = 1 }] }) }
+  }
+
+  expect_failures = [aws_ecs_task_definition.current]
+}
+
+run "rejects_ambiguous_version_keys" {
+  command = plan
+
+  variables {
+    service_version = "v3--x"
+  }
+
+  expect_failures = [var.service_version]
+}
