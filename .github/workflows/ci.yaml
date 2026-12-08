@@ -171,6 +171,32 @@ jobs:
 
           exit $status
 
+  fargate-service-module:
+    name: AWS Fargate service module
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Terraform the module supports, and the newest: conditions behave differently across them.
+        terraform: ["1.7.5", "latest"]
+    steps:
+      - uses: actions/checkout@v4.4.0
+      - uses: hashicorp/setup-terraform@v3.1.2
+        with:
+          terraform_version: ${{ matrix.terraform }}
+          terraform_wrapper: false
+      # The module does not use the restatedev/restate provider yet, so it needs no local build.
+      - name: Format, validate and test the module
+        run: |
+          terraform fmt -check -recursive modules/aws/fargate-service
+          for dir in modules/aws/fargate-service modules/aws/fargate-service/examples/tunnel; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+          terraform -chdir=modules/aws/fargate-service test
+          for script in modules/aws/fargate-service/scripts/*.sh; do bash -n "$script"; done
+
   byoc-modules:
     name: BYOC grant modules
     runs-on: ubuntu-latest

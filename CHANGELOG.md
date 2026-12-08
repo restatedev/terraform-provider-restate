@@ -11,6 +11,14 @@ the change compatible.
 
 ## Unreleased
 
+### Added
+
+- `modules/aws/fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
+  in-process tunnel. A new version starts when the task settings change, or when `service_version` changes if it is
+  set; going back to a still-registered version rolls back to it. Each apply removes the versions that Restate
+  reports drained and scales down the ones that still have pinned invocations. The module calls the Admin API
+  directly for now, so it needs `curl` and `jq` where Terraform runs.
+
 ### Changed
 
 - `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
