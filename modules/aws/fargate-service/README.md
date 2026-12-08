@@ -28,7 +28,9 @@ The second mode suits images that change often for reasons unrelated to Restate.
 Rolling back registers A again with Restate's `force` flag. It is the only way to make an existing deployment the
 latest again, and it skips Restate's compatibility checks, which is what reversing a change needs. If a version
 outside this module holds the latest deployment of the services instead, the plan fails rather than take them back.
-The `restate-operator` handles rollbacks the same way.
+The `restate-operator` handles rollbacks the same way, with the same limitation: a version counts as the latest if it
+is the latest deployment of any one of its services. If `v1` exposed services A and B and `v2` dropped B, `v1` stays the
+latest for B, so going back to `v1` finds it already latest and does not promote it for A.
 
 With a fixed `service_version`, change the key when a change would break in-flight invocations, for example by
 reordering `ctx.run`, sleeps, state access or awakeables, or by removing a handler. Change it too when you add a

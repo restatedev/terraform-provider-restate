@@ -351,6 +351,20 @@ run "derived_version_changes_with_task_size" {
   }
 }
 
+run "derived_version_changes_with_container_name" {
+  command = plan
+
+  variables {
+    service_version = null
+    container_name  = "sidecar"
+  }
+
+  assert {
+    condition     = output.current_version != run.derived_version.current_version
+    error_message = "Moving the tunnel client to another container must cut a new version."
+  }
+}
+
 run "derived_version_changes_with_proxy" {
   command = plan
 

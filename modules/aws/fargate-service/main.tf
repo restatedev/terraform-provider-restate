@@ -27,6 +27,7 @@ locals {
   container_definitions = jsondecode(var.container_definitions)
   derived_version = substr(sha256(jsonencode({
     container_definitions = local.container_definitions
+    container_name        = var.container_name
     cpu                   = var.cpu
     memory                = var.memory
     cpu_architecture      = var.cpu_architecture
