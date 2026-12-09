@@ -82,6 +82,14 @@ Whoever applies the grant creates these resources, so the credentials Terraform 
 
 A destroy removes these resources after the regions and the grant, because the confirmation depends on them.
 
+#### Security
+
+The condition limits which role the identity can assign and which type of principal can receive it. It does not limit the scope of the assignment or the principal, and it cannot require the per-environment condition that the restate-operator puts on each assignment. So whoever holds the credential of the ASO identity could assign the custom blob role at subscription scope to any service principal in the tenant, which would reach the snapshots of every region of the grant. The same credential could also create managed identities anywhere in the subscription.
+
+Inside each region, the BYOC chart's `restate-azure-identities` admission policy closes this. It allows only the restate-operator to create a role assignment, and only on that region's snapshots container, only with this role, only for the identity of its own namespace, and only with the exact condition for that namespace's prefix. The remaining exposure is a stolen ASO credential, for example after a cluster administrator or a node of one region is compromised. Its effect stays inside your own subscription, which is dedicated to the regions of the grant.
+
+Azure cannot narrow this when the grant is created. The storage accounts of the regions do not exist yet, `assignable_scopes` accepts no wildcards, and a delegation condition cannot require the condition of the assignment it allows.
+
 ### Inputs
 
 | Variable          | Description                                                                                                                                                                                                                                                                                   |

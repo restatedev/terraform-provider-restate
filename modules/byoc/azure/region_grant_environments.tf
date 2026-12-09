@@ -123,7 +123,8 @@ resource "azurerm_role_assignment" "aso_managed_identity_contributor" {
 }
 
 # The condition lets the identity create and delete role assignments only for the role above, and
-# only for service principals, which is what a managed identity is.
+# only for service principals, which is what a managed identity is. It does not limit the scope or
+# the principal. The README section "Security" explains the residual risk and how regions close it.
 resource "azurerm_role_assignment" "aso_role_assignment_administrator" {
   count                = local.grant_mode ? 1 : 0
   scope                = local.grant_scope
