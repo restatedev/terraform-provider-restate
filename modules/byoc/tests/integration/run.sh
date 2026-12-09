@@ -20,8 +20,9 @@ tf=${TERRAFORM:-terraform}
 # mirror that only it is served from.
 mirror=$(mktemp -d)
 platform=$(go env GOOS)_$(go env GOARCH)
-mkdir -p "$mirror/registry.terraform.io/restatedev/restate/0.0.1/$platform"
-(cd "$root/../.." && go build -o "$mirror/registry.terraform.io/restatedev/restate/0.0.1/$platform/terraform-provider-restate_v0.0.1" .)
+version=$("$here/../provider-version.sh")
+mkdir -p "$mirror/registry.terraform.io/restatedev/restate/$version/$platform"
+(cd "$root/../.." && go build -o "$mirror/registry.terraform.io/restatedev/restate/$version/$platform/terraform-provider-restate_v$version" .)
 cat > "$mirror/cli.tfrc" <<EOF
 provider_installation {
   filesystem_mirror {
@@ -112,7 +113,8 @@ run_cloud() {
   stubs=$(cut -d" " -f1 "$here/$cloud.stubs")
 
   sed -f "$here/common.sed" -f "$here/$cloud.sed" "$root/$cloud/region_grant.tf" > "$module/region_grant.tf"
-  cp "$here/common.tf" "$here/$cloud.tf" "$module/"
+  cp "$here/$cloud.tf" "$module/"
+  sed "s/__PROVIDER_VERSION__/$version/" "$here/common.tf" > "$module/common.tf"
   # Each line of <cloud>.stubs is a stub and the stubs it depends on, as the cloud's resources do.
   local line stub deps depends
   while read -r line; do

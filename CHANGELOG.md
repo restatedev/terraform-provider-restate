@@ -11,22 +11,7 @@ the change compatible.
 
 ## Unreleased
 
-### Added
-
-- `modules/aws/fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
-  in-process tunnel. A new version starts when the task settings change, or when `service_version` changes if it is
-  set; going back to a still-registered version rolls back to it. Each apply removes the versions that Restate
-  reports drained and scales down the ones that still have pinned invocations. The module calls the Admin API
-  directly for now, so it needs `curl` and `jq` where Terraform runs.
-
-### Changed
-
-- `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
-  Cloud Management API mints BYOK registration keys for all three (restatedev/restate-cloud#3122). The OpenAPI
-  snapshot is refreshed to the `main` revision recorded in `pkg/api/cloud/PROVENANCE.md`. A key for AWS or Azure
-  registers a region only with a BYOC chart and installer that support that cloud.
-
-## 0.1.0-beta.2 - 2026-12-01
+## 0.1.0-beta.2 - 2026-12-09
 
 ### Added
 
@@ -70,6 +55,21 @@ message that says so.
   a 503 are retried until the timeout.
 - A 501 answer is no longer retried, because the server does not offer the operation.
 
+Modules:
+
+- `modules/aws/fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
+  in-process tunnel. A new version starts when the task settings change, or when `service_version` changes if it is
+  set; going back to a still-registered version rolls back to it. Each apply removes the versions that Restate
+  reports drained and scales down the ones that still have pinned invocations. The module calls the Admin API
+  directly for now, so it needs `curl` and `jq` where Terraform runs.
+
+### Changed
+
+- `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
+  Cloud Management API mints BYOK registration keys for all three (restatedev/restate-cloud#3122). The OpenAPI
+  snapshot is refreshed to the `main` revision recorded in `pkg/api/cloud/PROVENANCE.md`. A key for AWS or Azure
+  registers a region only with a BYOC chart and installer that support that cloud.
+
 ### Fixed
 
 - The AWS region grant in `modules/byoc/aws` let no AWS region be built: its deny on rewriting the grant's
@@ -78,6 +78,11 @@ message that says so.
 - `modules/byoc/gcp-byok` no longer removes the labels and the key id annotation that the region
   installation operator puts on the pull Secret, which every apply after activation stripped and the
   operator then wrote back.
+- Every module that uses the `restatedev/restate` provider now requires version `0.1.0-beta.2` exactly. Without a
+  version, `terraform init` and `tofu init` failed with `no available releases match the given constraints`, because
+  they select a prerelease only when a constraint names it exactly and every release so far is one. The module
+  READMEs and the examples that name a version use the same one, and `modules/byoc/tests/provider-version.sh`
+  fails CI when a requirement differs from the newest release in this file.
 
 ## 0.1.0-beta.1 - 2026-11-20
 
