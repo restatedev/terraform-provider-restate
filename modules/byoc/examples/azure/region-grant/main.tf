@@ -15,6 +15,9 @@ module "restate_byoc" {
   source = "../../../azure"
 
   subscription_id = var.subscription_id
+  # Where the grant's environment identity lives. The Terraform credentials need Owner or User
+  # Access Administrator on the subscription, because the module writes role assignments.
+  grant_location = "swedencentral"
   region_grant = {
     # ORGANIZATION lets every account of the organization build regions with the grant. The
     # provider then needs an organization administrator's token, or an organization API key with

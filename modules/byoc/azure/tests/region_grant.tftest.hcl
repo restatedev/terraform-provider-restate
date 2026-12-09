@@ -1,4 +1,12 @@
-mock_provider "azurerm" {}
+mock_provider "azurerm" {
+  mock_resource "azurerm_user_assigned_identity" {
+    defaults = {
+      id           = "/subscriptions/abcdef01-0000-0000-0000-000000000000/resourceGroups/rgr-x5z2y4qjmt-grant/providers/Microsoft.ManagedIdentity/userAssignedIdentities/rgr-x5z2y4qjmt-aso"
+      client_id    = "66666666-6666-6666-6666-666666666666"
+      principal_id = "77777777-7777-7777-7777-777777777777"
+    }
+  }
+}
 
 mock_provider "azuread" {
   override_data {
@@ -87,6 +95,74 @@ run "account_grant" {
     error_message = "The grant must be Contributor on the subscription."
   }
 
+  # The environment identity, named after the grant's prefix
+  assert {
+    condition = (
+      azurerm_resource_group.grant[0].name == "rgr-x5z2y4qjmt-grant" && azurerm_resource_group.grant[0].location == "swedencentral" &&
+      azurerm_user_assigned_identity.aso[0].name == "rgr-x5z2y4qjmt-aso" && azurerm_user_assigned_identity.aso[0].resource_group_name == "rgr-x5z2y4qjmt-grant"
+    )
+    error_message = "The environment identity must live in <prefix>-grant and be named <prefix>-aso."
+  }
+
+  # uuidv5("url", "restate-cloud:rgr_x5z2y4qjmt:environment-blob"), which the composition computes the same way.
+  assert {
+    condition = (
+      azurerm_role_definition.environment_blob[0].role_definition_id == "1c9d95ae-1bad-5497-8df7-c442d33c3586" &&
+      output.environment_blob_role_definition_id == "1c9d95ae-1bad-5497-8df7-c442d33c3586" &&
+      azurerm_role_definition.environment_blob[0].name == "rgr-x5z2y4qjmt-environment-blob" &&
+      azurerm_role_definition.environment_blob[0].scope == "/subscriptions/ABCDEF01-0000-0000-0000-000000000000" &&
+      toset(azurerm_role_definition.environment_blob[0].assignable_scopes) == toset(["/subscriptions/ABCDEF01-0000-0000-0000-000000000000"])
+    )
+    error_message = "The custom role must have the deterministic id and name, and be assignable in the subscription only."
+  }
+
+  assert {
+    condition = (
+      length(azurerm_role_definition.environment_blob[0].permissions) == 1 &&
+      length(one(azurerm_role_definition.environment_blob[0].permissions).actions) == 0 &&
+      toset(one(azurerm_role_definition.environment_blob[0].permissions).data_actions) == toset([
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete",
+      ])
+    )
+    error_message = "The custom role must hold the four blob data actions and no management action."
+  }
+
+  assert {
+    condition = (
+      azurerm_role_assignment.aso_managed_identity_contributor[0].role_definition_name == "Managed Identity Contributor" &&
+      azurerm_role_assignment.aso_managed_identity_contributor[0].scope == "/subscriptions/ABCDEF01-0000-0000-0000-000000000000" &&
+      azurerm_role_assignment.aso_managed_identity_contributor[0].principal_id == "77777777-7777-7777-7777-777777777777" &&
+      azurerm_role_assignment.aso_role_assignment_administrator[0].role_definition_name == "Role Based Access Control Administrator" &&
+      azurerm_role_assignment.aso_role_assignment_administrator[0].principal_id == "77777777-7777-7777-7777-777777777777" &&
+      azurerm_role_assignment.aso_role_assignment_administrator[0].condition_version == "2.0"
+    )
+    error_message = "The environment identity must be Managed Identity Contributor and a conditioned Role Based Access Control Administrator on the subscription."
+  }
+
+  assert {
+    condition = (
+      length(regexall("GuidEquals \\{1c9d95ae-1bad-5497-8df7-c442d33c3586\\}", azurerm_role_assignment.aso_role_assignment_administrator[0].condition)) == 2 &&
+      length(regexall("StringEqualsIgnoreCase \\{'ServicePrincipal'\\}", azurerm_role_assignment.aso_role_assignment_administrator[0].condition)) == 2 &&
+      length(regexall("@Request\\[Microsoft.Authorization/roleAssignments:RoleDefinitionId\\]", azurerm_role_assignment.aso_role_assignment_administrator[0].condition)) == 1 &&
+      length(regexall("@Resource\\[Microsoft.Authorization/roleAssignments:PrincipalType\\]", azurerm_role_assignment.aso_role_assignment_administrator[0].condition)) == 1 &&
+      !strcontains(azurerm_role_assignment.aso_role_assignment_administrator[0].condition, ",")
+    )
+    error_message = "The condition must allow writing and deleting role assignments for the custom role and service principals only."
+  }
+
+  assert {
+    condition = (
+      output.grant_resource_group == "rgr-x5z2y4qjmt-grant" &&
+      output.aso_identity_client_id == "66666666-6666-6666-6666-666666666666" &&
+      output.aso_identity_principal_id == "77777777-7777-7777-7777-777777777777" &&
+      endswith(output.aso_identity_id, "/userAssignedIdentities/rgr-x5z2y4qjmt-aso")
+    )
+    error_message = "The module must output the environment identity and its resource group."
+  }
+
   # Confirmation and regions
   assert {
     condition = (restate_cloud_region_grant_confirmation.this[0].grant_id == "rgr_x5z2y4qjmt" && restate_cloud_region_grant_confirmation.this[0].grant == tomap({
@@ -129,7 +205,8 @@ run "organization_grant" {
   command = plan
 
   variables {
-    region_grant = { owner = "ORGANIZATION", display_name = "Replit production" }
+    grant_location = "northeurope"
+    region_grant   = { owner = "ORGANIZATION", display_name = "Replit production" }
   }
 
   assert {
@@ -167,16 +244,43 @@ run "region_needs_a_location" {
   command = plan
 
   variables {
-    region_grant = { regions = { prod-eu = {} } }
+    grant_location = "northeurope"
+    region_grant   = { regions = { prod-eu = {} } }
   }
 
   expect_failures = [restate_cloud_byoc_region.this]
+}
+
+run "environment_identity_needs_a_location" {
+  command = plan
+
+  variables {
+    region_grant = { regions = { prod-eu = { cloud_region = "swedencentral" } } }
+  }
+
+  expect_failures = [azurerm_resource_group.grant]
+}
+
+run "grant_location_places_the_environment_identity" {
+  command = plan
+
+  variables {
+    location       = "swedencentral"
+    grant_location = "northeurope"
+    region_grant   = {}
+  }
+
+  assert {
+    condition     = azurerm_resource_group.grant[0].location == "northeurope"
+    error_message = "grant_location must take precedence over location for the environment identity."
+  }
 }
 
 run "grant_ignores_a_module_credential" {
   command = plan
 
   variables {
+    grant_location       = "northeurope"
     region_grant         = {}
     restate_api_key      = null
     restate_access_token = "token_test"
