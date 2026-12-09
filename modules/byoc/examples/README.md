@@ -32,6 +32,10 @@ own identity yet. Set it to `true` where it does.
 The [AWS](../aws/README.md), [Google Cloud](../gcp/README.md) and [Azure](../azure/README.md) READMEs describe every input
 and the permissions each grant holds.
 
+The `region-grant` and `gcp-byok` examples do not name a version of the `restatedev/restate` provider. The module they call
+requires an exact version, and `init` installs that one. If you add a version of your own, use the same one, because
+Terraform and OpenTofu never choose a prerelease for a looser constraint.
+
 ## Running an example
 
 Run Terraform with credentials for the cloud account that the region or grant is built in. Give the Restate Cloud

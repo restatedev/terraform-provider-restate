@@ -20,8 +20,9 @@ tf=${TERRAFORM:-terraform}
 # mirror that only it is served from.
 mirror=$(mktemp -d)
 platform=$(go env GOOS)_$(go env GOARCH)
-mkdir -p "$mirror/registry.terraform.io/restatedev/restate/0.0.1/$platform"
-(cd "$root/../.." && go build -o "$mirror/registry.terraform.io/restatedev/restate/0.0.1/$platform/terraform-provider-restate_v0.0.1" .)
+version=$("$here/../provider-version.sh")
+mkdir -p "$mirror/registry.terraform.io/restatedev/restate/$version/$platform"
+(cd "$root/../.." && go build -o "$mirror/registry.terraform.io/restatedev/restate/$version/$platform/terraform-provider-restate_v$version" .)
 cat > "$mirror/cli.tfrc" <<EOF
 provider_installation {
   filesystem_mirror {

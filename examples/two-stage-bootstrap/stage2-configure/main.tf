@@ -5,8 +5,10 @@
 
 terraform {
   required_providers {
+    # A prerelease is selected only when the version is named exactly.
     restate = {
-      source = "restatedev/restate"
+      source  = "restatedev/restate"
+      version = "0.1.0-beta.2"
     }
   }
 }
