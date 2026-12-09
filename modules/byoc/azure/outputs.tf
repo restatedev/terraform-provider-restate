@@ -30,6 +30,31 @@ output "resource_prefix" {
   value       = local.grant_mode ? local.region_grant_inputs.resourcePrefix : null
 }
 
+output "grant_resource_group" {
+  description = "With `region_grant`: the resource group <prefix>-grant that holds the environment identity."
+  value       = one(azurerm_resource_group.grant[*].name)
+}
+
+output "aso_identity_client_id" {
+  description = "With `region_grant`: the client id of the managed identity <prefix>-aso, which Azure Service Operator runs as."
+  value       = one(azurerm_user_assigned_identity.aso[*].client_id)
+}
+
+output "aso_identity_principal_id" {
+  description = "With `region_grant`: the principal id of the managed identity <prefix>-aso."
+  value       = one(azurerm_user_assigned_identity.aso[*].principal_id)
+}
+
+output "aso_identity_id" {
+  description = "With `region_grant`: the resource id of the managed identity <prefix>-aso."
+  value       = one(azurerm_user_assigned_identity.aso[*].id)
+}
+
+output "environment_blob_role_definition_id" {
+  description = "With `region_grant`: the id of the custom role <prefix>-environment-blob, the only role the environment identity may assign. It is uuidv5(\"url\", \"restate-cloud:<grant id>:environment-blob\")."
+  value       = local.environment_blob_role_definition_id
+}
+
 output "status" {
   description = "With `region_grant`: the grant's status, READY once it is confirmed."
   value       = local.grant_mode ? restate_cloud_region_grant_confirmation.this[0].status : null
