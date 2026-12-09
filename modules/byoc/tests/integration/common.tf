@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     time    = { source = "hashicorp/time", version = "~> 0.12" }
-    restate = { source = "restatedev/restate" }
+    restate = { source = "restatedev/restate", version = "__PROVIDER_VERSION__" } # run.sh sets the version the modules require
   }
 }
 

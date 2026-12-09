@@ -113,7 +113,8 @@ run_cloud() {
   stubs=$(cut -d" " -f1 "$here/$cloud.stubs")
 
   sed -f "$here/common.sed" -f "$here/$cloud.sed" "$root/$cloud/region_grant.tf" > "$module/region_grant.tf"
-  cp "$here/common.tf" "$here/$cloud.tf" "$module/"
+  cp "$here/$cloud.tf" "$module/"
+  sed "s/__PROVIDER_VERSION__/$version/" "$here/common.tf" > "$module/common.tf"
   # Each line of <cloud>.stubs is a stub and the stubs it depends on, as the cloud's resources do.
   local line stub deps depends
   while read -r line; do
