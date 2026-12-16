@@ -85,6 +85,11 @@ Services on AWS:
 - `modules/byoc/gcp-byok` no longer removes the labels and the key id annotation that the region
   installation operator puts on the pull Secret, which every apply after activation stripped and the
   operator then wrote back.
+- Every module that uses the `restatedev/restate` provider now requires version `0.1.0-beta.2` exactly. Without a
+  version, `terraform init` and `tofu init` failed with `no available releases match the given constraints`, because
+  they select a prerelease only when a constraint names it exactly and every release so far is one. The module
+  READMEs and the examples that name a version use the same one, and `modules/byoc/tests/provider-version.sh`
+  fails CI when a requirement differs from the newest release in this file.
 
 ## 0.1.0-beta.1 - 2026-11-20
 

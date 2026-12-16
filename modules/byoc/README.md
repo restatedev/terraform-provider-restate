@@ -304,6 +304,12 @@ configuration, so it takes no `restate_api_key` or `restate_access_token`. For a
 provider with an organization administrator's token or an organization API key with role
 `rst:role::OrganizationRegionGrantAccess`, and with any account of the organization.
 
+Each module requires one exact version of the provider, so your own configuration does not need to name a version.
+Terraform and OpenTofu choose a prerelease only when a constraint names it exactly, and every release of the provider is
+a prerelease so far. If `init` reports `no available releases match the given constraints`, a `required_providers` entry
+of yours for `restatedev/restate` probably has a looser constraint such as `~> 0.1`. Remove its `version`, or set it to
+the version the module requires.
+
 ```hcl
 provider "restate" {} # RESTATE_CLOUD_ACCOUNT_ID and RESTATE_CLOUD_MANAGEMENT_API_KEY
 
@@ -393,7 +399,8 @@ The `restatedev/restate` provider manages environments and their API keys, and i
 terraform {
   required_providers {
     restate = {
-      source = "restatedev/restate"
+      source  = "restatedev/restate"
+      version = "0.1.0-beta.2"
     }
   }
 }

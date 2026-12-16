@@ -67,7 +67,7 @@ in the provider repository.
 ```hcl
 terraform {
   required_providers {
-    restate = { source = "restatedev/restate" }
+    restate = { source = "restatedev/restate", version = "0.1.0-beta.2" }
   }
 }
 

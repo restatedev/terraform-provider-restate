@@ -14,6 +14,9 @@ source := "restatedev/restate"
 # a `required_providers` entry that does not pin one exactly, so the build would install and then
 # never be selected. Keep it above any released version you have also installed here -- init picks
 # the highest it can see.
+#
+# The modules under modules/byoc require one exact prerelease. To try one with a local build, install
+# it under that version: `just version=$(modules/byoc/tests/provider-version.sh) install`.
 version := "0.0.1"
 
 goos := `go env GOOS`
