@@ -11,7 +11,7 @@ the change compatible.
 
 ## Unreleased
 
-## 0.1.0-beta.2 - 2026-12-15
+## 0.1.0-beta.2 - 2026-12-16
 
 ### Added
 
@@ -65,6 +65,13 @@ Services on AWS:
 
 ### Changed
 
+- `modules/byoc/azure` in region grant mode creates an identity for Azure Service Operator, once for the grant, so
+  that v2 regions can give each environment a workload identity of its own: the resource group `<prefix>-grant`,
+  the managed identity `<prefix>-aso`, the custom blob role `<prefix>-environment-blob`, and two role assignments
+  for the identity on the subscription (Managed Identity Contributor, and Role Based Access Control Administrator
+  limited by a condition to that role and to service principals). The credentials that apply the module need Owner
+  or User Access Administrator on the subscription. It needs `grant_location` or `location` for the resource group,
+  and it has new outputs; see the module's README.
 - `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
   Cloud Management API mints BYOK registration keys for all three (restatedev/restate-cloud#3122). The OpenAPI
   snapshot is refreshed to the `main` revision recorded in `pkg/api/cloud/PROVENANCE.md`. A key for AWS or Azure
