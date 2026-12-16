@@ -11,7 +11,7 @@ the change compatible.
 
 ## Unreleased
 
-## 0.1.0-beta.2 - 2026-12-09
+## 0.1.0-beta.2 - 2026-12-16
 
 ### Added
 
@@ -55,7 +55,7 @@ message that says so.
   a 503 are retried until the timeout.
 - A 501 answer is no longer retried, because the server does not offer the operation.
 
-Modules:
+Services on AWS:
 
 - `modules/aws/fargate-service` runs a Restate service on ECS Fargate as a set of versions reached through the
   in-process tunnel. A new version starts when the task settings change, or when `service_version` changes if it is
@@ -65,6 +65,13 @@ Modules:
 
 ### Changed
 
+- `modules/byoc/azure` in region grant mode creates an identity for Azure Service Operator, once for the grant, so
+  that v2 regions can give each environment a workload identity of its own: the resource group `<prefix>-grant`,
+  the managed identity `<prefix>-aso`, the custom blob role `<prefix>-environment-blob`, and two role assignments
+  for the identity on the subscription (Managed Identity Contributor, and Role Based Access Control Administrator
+  limited by a condition to that role and to service principals). The credentials that apply the module need Owner
+  or User Access Administrator on the subscription. It needs `grant_location` or `location` for the resource group,
+  and it has new outputs; see the module's README.
 - `restate_cloud_byok_registration_key` accepts `aws` and `azure` for `cloud`, as well as `gcp`, because the
   Cloud Management API mints BYOK registration keys for all three (restatedev/restate-cloud#3122). The OpenAPI
   snapshot is refreshed to the `main` revision recorded in `pkg/api/cloud/PROVENANCE.md`. A key for AWS or Azure

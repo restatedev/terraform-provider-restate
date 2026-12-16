@@ -20,6 +20,12 @@ variable "location" {
   }
 }
 
+variable "grant_location" {
+  description = "With `region_grant`: the location of the resource group that holds the grant's environment identity. The default is `location`, and one of them is required."
+  type        = string
+  default     = null
+}
+
 variable "resource_group" {
   description = "The resource group the region lives in. The composition adopts it without changing it."
   type        = string
