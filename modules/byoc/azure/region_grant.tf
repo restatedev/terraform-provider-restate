@@ -14,13 +14,16 @@
 #    Manager catch up, and the confirmation waits until the grant is READY,
 # 4. builds each region with the confirmed grant.
 #
-# The module creates no resource group. The composition creates one for each region, named with
-# the grant's prefix, which Contributor on the subscription allows.
+# The module creates no resource group for a region. The composition creates one for each region,
+# named with the grant's prefix, which Contributor on the subscription allows. The module does
+# create one resource group of its own, <prefix>-grant, which holds the identity that Azure Service
+# Operator uses to give each environment a workload identity, with the custom blob role and the role
+# assignments that identity needs (region_grant_environments.tf).
 #
 # A destroy runs backwards. The regions go first. The confirmation's destroy deletes the grant at
-# Restate before the app registration and the role are touched, and Restate refuses while any region
-# uses the grant, including regions built by other configurations, so the destroy stops and keeps
-# them.
+# Restate before the app registration, the role and the environment identity are touched, and
+# Restate refuses while any region uses the grant, including regions built by other configurations,
+# so the destroy stops and keeps them.
 
 locals {
   grant_mode = var.region_grant != null
@@ -66,7 +69,9 @@ resource "azuread_application_federated_identity_credential" "grant" {
 # directory's cache holds old data, and that a new role assignment can take up to 10 minutes to
 # take effect. Restate keeps signing in for 20 minutes, and the confirmation waits until its create
 # timeout, which is set to cover the documented delays. It depends on the service principal, the credential and the role assignment,
-# none of which its grant output names.
+# none of which its grant output names. It also depends on the environment identity's role
+# assignments (region_grant_environments.tf), so that they exist before any region does and are
+# removed after the regions and the grant.
 resource "restate_cloud_region_grant_confirmation" "this" {
   count = local.grant_mode ? 1 : 0
 
@@ -82,6 +87,8 @@ resource "restate_cloud_region_grant_confirmation" "this" {
     azuread_service_principal.grant,
     azuread_application_federated_identity_credential.grant,
     azurerm_role_assignment.grant,
+    azurerm_role_assignment.aso_managed_identity_contributor,
+    azurerm_role_assignment.aso_role_assignment_administrator,
   ]
 }
 
