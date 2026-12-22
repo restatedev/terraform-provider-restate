@@ -3,20 +3,17 @@
 page_title: "restate_cloud_organization_role_binding Resource - Restate"
 subcategory: ""
 description: |-
-  A Restate Cloud RBAC role binding at organization scope: the organization roles and/or default account roles a user or directory group holds.
-  organization_roles govern organization management (restate/OrganizationOwner, restate/OrganizationViewer). default_account_roles grant account access on every current and future account in the organization (restate/AccountAdmin, restate/AccountOperator, restate/AccountReadOnly). Both sets are written together in one conditional PutRoleBinding call.
-  Use restate_cloud_account_role_binding to grant roles on one specific account.
+  A Restate Cloud RBAC role binding at organization scope for a user or directory group.
+  organization_roles govern organization management (restate/OrganizationOwner, restate/OrganizationViewer). Use restate_cloud_account_role_binding to grant roles on a specific account. When needed, the optional default_account_roles attribute grants account roles across every current and future account in the organization in the same conditional PutRoleBinding call.
   Every mutation is conditional on revision. If another administrator changes the binding between refresh and apply, the API answers 409 and the apply fails with binding changed outside Terraform; refresh and re-apply rather than overwriting their change. Creating a resource whose binding already has roles also fails with the exact terraform import command instead of silently taking ownership.
   This resource needs an organization API key with role rst:role::OrganizationManagementAccess. An account-scoped key cannot manage role bindings.
 ---
 
 # restate_cloud_organization_role_binding (Resource)
 
-A Restate Cloud RBAC role binding at organization scope: the organization roles and/or default account roles a user or directory group holds.
+A Restate Cloud RBAC role binding at organization scope for a user or directory group.
 
-`organization_roles` govern organization management (`restate/OrganizationOwner`, `restate/OrganizationViewer`). `default_account_roles` grant account access on **every current and future account** in the organization (`restate/AccountAdmin`, `restate/AccountOperator`, `restate/AccountReadOnly`). Both sets are written together in one conditional `PutRoleBinding` call.
-
-Use `restate_cloud_account_role_binding` to grant roles on one specific account.
+`organization_roles` govern organization management (`restate/OrganizationOwner`, `restate/OrganizationViewer`). Use `restate_cloud_account_role_binding` to grant roles on a specific account. When needed, the optional `default_account_roles` attribute grants account roles across every current and future account in the organization in the same conditional `PutRoleBinding` call.
 
 Every mutation is conditional on `revision`. If another administrator changes the binding between refresh and apply, the API answers 409 and the apply fails with `binding changed outside Terraform; refresh and re-apply` rather than overwriting their change. Creating a resource whose binding already has roles also fails with the exact `terraform import` command instead of silently taking ownership.
 
@@ -43,16 +40,14 @@ variable "organization_id" {
   description = "Restate Cloud organization ID."
 }
 
-# Grant a directory group both an organization role and default account access across every current
-# and future account in the organization.
+# Grant a directory group an organization role.
 resource "restate_cloud_organization_role_binding" "engineering" {
-  organization_id       = var.organization_id
-  group_id              = "grp_1a2b3c"
-  organization_roles    = ["restate/OrganizationViewer"]
-  default_account_roles = ["restate/AccountOperator"]
+  organization_id    = var.organization_id
+  group_id           = "grp_1a2b3c"
+  organization_roles = ["restate/OrganizationViewer"]
 }
 
-# Grant a user an organization role without granting default access to accounts.
+# Grant a user an organization role.
 resource "restate_cloud_organization_role_binding" "owner" {
   organization_id    = var.organization_id
   user_id            = "usr_1a2b3c"

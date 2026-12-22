@@ -4,7 +4,7 @@ page_title: "restate_cloud_account_role_binding Resource - Restate"
 subcategory: ""
 description: |-
   A Restate Cloud RBAC role binding on a single account: the roles a user, a directory group, or every member of the organization holds on that account.
-  Use restate_cloud_organization_role_binding for organization roles (restate/OrganizationOwner, restate/OrganizationViewer) and for default account roles that apply across every account in the organization.
+  Use restate_cloud_organization_role_binding for organization roles (restate/OrganizationOwner, restate/OrganizationViewer).
   Every mutation is conditional on revision. If another administrator changes the binding between refresh and apply, the API answers 409 and the apply fails with binding changed outside Terraform; refresh and re-apply rather than overwriting their change. Creating a resource whose binding already has roles also fails with the exact terraform import command instead of silently taking ownership.
   This resource needs an organization API key with role rst:role::OrganizationManagementAccess. An account-scoped key cannot manage role bindings.
 ---
@@ -13,7 +13,7 @@ description: |-
 
 A Restate Cloud RBAC role binding on a single account: the roles a user, a directory group, or every member of the organization holds on that account.
 
-Use `restate_cloud_organization_role_binding` for organization roles (`restate/OrganizationOwner`, `restate/OrganizationViewer`) and for default account roles that apply across every account in the organization.
+Use `restate_cloud_organization_role_binding` for organization roles (`restate/OrganizationOwner`, `restate/OrganizationViewer`).
 
 Every mutation is conditional on `revision`. If another administrator changes the binding between refresh and apply, the API answers 409 and the apply fails with `binding changed outside Terraform; refresh and re-apply` rather than overwriting their change. Creating a resource whose binding already has roles also fails with the exact `terraform import` command instead of silently taking ownership.
 
@@ -54,13 +54,6 @@ resource "restate_cloud_account_role_binding" "group" {
   account_id = var.account_id
   group_id   = "grp_1a2b3c"
   roles      = ["restate/AccountReadOnly"]
-}
-
-# Default account roles for every member of the organization on one account.
-resource "restate_cloud_account_role_binding" "organization_members" {
-  account_id           = var.account_id
-  organization_members = true
-  roles                = ["restate/AccountOperator"]
 }
 ```
 

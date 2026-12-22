@@ -62,8 +62,7 @@ func (r *CloudAccountRoleBindingResource) Schema(_ context.Context, _ resource.S
 		MarkdownDescription: "A Restate Cloud RBAC role binding on a single account: the roles a user, a " +
 			"directory group, or every member of the organization holds on that account.\n\n" +
 			"Use `restate_cloud_organization_role_binding` for organization roles (`restate/OrganizationOwner`, " +
-			"`restate/OrganizationViewer`) and for default account roles that apply across every account in the " +
-			"organization.\n\n" +
+			"`restate/OrganizationViewer`).\n\n" +
 			"Every mutation is conditional on `revision`. If another administrator changes the binding between " +
 			"refresh and apply, the API answers 409 and the apply fails with `binding changed outside Terraform; " +
 			"refresh and re-apply` rather than overwriting their change. Creating a resource whose binding already " +

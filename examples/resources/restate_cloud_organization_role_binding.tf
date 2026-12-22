@@ -16,16 +16,14 @@ variable "organization_id" {
   description = "Restate Cloud organization ID."
 }
 
-# Grant a directory group both an organization role and default account access across every current
-# and future account in the organization.
+# Grant a directory group an organization role.
 resource "restate_cloud_organization_role_binding" "engineering" {
-  organization_id       = var.organization_id
-  group_id              = "grp_1a2b3c"
-  organization_roles    = ["restate/OrganizationViewer"]
-  default_account_roles = ["restate/AccountOperator"]
+  organization_id    = var.organization_id
+  group_id           = "grp_1a2b3c"
+  organization_roles = ["restate/OrganizationViewer"]
 }
 
-# Grant a user an organization role without granting default access to accounts.
+# Grant a user an organization role.
 resource "restate_cloud_organization_role_binding" "owner" {
   organization_id    = var.organization_id
   user_id            = "usr_1a2b3c"

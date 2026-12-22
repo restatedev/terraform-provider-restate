@@ -31,10 +31,3 @@ resource "restate_cloud_account_role_binding" "group" {
   group_id   = "grp_1a2b3c"
   roles      = ["restate/AccountReadOnly"]
 }
-
-# Default account roles for every member of the organization on one account.
-resource "restate_cloud_account_role_binding" "organization_members" {
-  account_id           = var.account_id
-  organization_members = true
-  roles                = ["restate/AccountOperator"]
-}

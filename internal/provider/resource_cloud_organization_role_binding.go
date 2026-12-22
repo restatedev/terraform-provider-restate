@@ -57,13 +57,11 @@ type cloudOrganizationRoleBindingModel struct {
 
 func (r *CloudOrganizationRoleBindingResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A Restate Cloud RBAC role binding at organization scope: the organization roles " +
-			"and/or default account roles a user or directory group holds.\n\n" +
+		MarkdownDescription: "A Restate Cloud RBAC role binding at organization scope for a user or directory group.\n\n" +
 			"`organization_roles` govern organization management (`restate/OrganizationOwner`, " +
-			"`restate/OrganizationViewer`). `default_account_roles` grant account access on **every current and " +
-			"future account** in the organization (`restate/AccountAdmin`, `restate/AccountOperator`, " +
-			"`restate/AccountReadOnly`). Both sets are written together in one conditional `PutRoleBinding` call.\n\n" +
-			"Use `restate_cloud_account_role_binding` to grant roles on one specific account.\n\n" +
+			"`restate/OrganizationViewer`). Use `restate_cloud_account_role_binding` to grant roles on a specific " +
+			"account. When needed, the optional `default_account_roles` attribute grants account roles across every " +
+			"current and future account in the organization in the same conditional `PutRoleBinding` call.\n\n" +
 			"Every mutation is conditional on `revision`. If another administrator changes the binding between " +
 			"refresh and apply, the API answers 409 and the apply fails with `binding changed outside Terraform; " +
 			"refresh and re-apply` rather than overwriting their change. Creating a resource whose binding already " +
