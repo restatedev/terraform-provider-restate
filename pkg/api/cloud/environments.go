@@ -65,6 +65,9 @@ func IsInteractiveCheckoutRequired(err error) bool {
 // Retry safety is RetryThrottleOnly: a 5xx here may mean the environment exists, and a retry could
 // leave an orphan nothing tracks.
 func (e *Environments) Create(ctx context.Context, input CreateEnvironmentInput) (CreatedEnvironment, error) {
+	if err := e.client.requireAccount("CreateEnvironment"); err != nil {
+		return CreatedEnvironment{}, err
+	}
 	if input.Name == "" {
 		return CreatedEnvironment{}, errors.New("an environment name is required")
 	}
@@ -111,6 +114,9 @@ func (e *Environments) Create(ctx context.Context, input CreateEnvironmentInput)
 // Get describes one environment. A deleted one is reported either as not-found or as status DELETED,
 // depending on how recently it was destroyed; GetExisting collapses both.
 func (e *Environments) Get(ctx context.Context, environmentID string) (Environment, error) {
+	if err := e.client.requireAccount("DescribeEnvironment"); err != nil {
+		return Environment{}, err
+	}
 	if environmentID == "" {
 		return Environment{}, errors.New("an environment ID is required")
 	}
@@ -150,6 +156,9 @@ func (e *Environments) GetExisting(ctx context.Context, environmentID string) (E
 // List enumerates the account's environments. The response carries no status and no connection
 // metadata, so a caller needing those must describe each one.
 func (e *Environments) List(ctx context.Context) ([]EnvironmentSummary, error) {
+	if err := e.client.requireAccount("ListEnvironments"); err != nil {
+		return nil, err
+	}
 	response, err := api.Execute[generated.ListEnvironmentsResponse](ctx, e.client.executor, "ListEnvironments", api.RetryTransportErrors,
 		func(ctx context.Context) (*http.Response, error) {
 			return e.client.generated.ListEnvironments(ctx, e.client.accountID, generated.ListEnvironmentsJSONRequestBody{})
@@ -174,6 +183,9 @@ func (e *Environments) List(ctx context.Context) ([]EnvironmentSummary, error) {
 //
 // Retry safety is RetryServerErrors: setting a name it may already hold is harmless.
 func (e *Environments) Rename(ctx context.Context, environmentID, name string) error {
+	if err := e.client.requireAccount("UpdateEnvironment"); err != nil {
+		return err
+	}
 	if environmentID == "" {
 		return errors.New("an environment ID is required")
 	}
@@ -207,6 +219,9 @@ func (e *Environments) Rename(ctx context.Context, environmentID, name string) e
 //
 // Retry safety is RetryServerErrors: it sets a target tier rather than applying a delta.
 func (e *Environments) SetTier(ctx context.Context, environmentID string, tier Tier) error {
+	if err := e.client.requireAccount("UpdateEnvironmentTier"); err != nil {
+		return err
+	}
 	if environmentID == "" {
 		return errors.New("an environment ID is required")
 	}
@@ -237,6 +252,9 @@ func (e *Environments) SetTier(ctx context.Context, environmentID string, tier T
 //
 // It returns as soon as the API accepts the request; callers follow with WaitUntilDeleted.
 func (e *Environments) Delete(ctx context.Context, environmentID string, _ DestroyOptions) error {
+	if err := e.client.requireAccount("DestroyEnvironment"); err != nil {
+		return err
+	}
 	if environmentID == "" {
 		return errors.New("an environment ID is required")
 	}

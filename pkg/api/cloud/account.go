@@ -16,6 +16,9 @@ import (
 // machine principal, so a successful read-only describe is the only available proof that the key is
 // valid, account-scoped, and belongs to this account.
 func (c *Client) DescribeAccount(ctx context.Context) (Account, error) {
+	if err := c.requireAccount("DescribeAccount"); err != nil {
+		return Account{}, err
+	}
 	response, err := api.Execute[generated.DescribeAccountResponse](ctx, c.executor, "DescribeAccount", api.RetryTransportErrors,
 		func(ctx context.Context) (*http.Response, error) {
 			return c.generated.DescribeAccount(ctx, c.accountID, generated.DescribeAccountJSONRequestBody{})
@@ -47,17 +50,39 @@ func (c *Client) DescribeAccount(ctx context.Context) (Account, error) {
 	return account, nil
 }
 
-// ValidateCredentials proves the configured key can perform a read-only, account-scoped operation
-// against the configured account, and reports which kind of key it is. It names the two failure modes
-// an operator is most likely to hit, because "HTTP 403" does not distinguish a wrong key from a right
-// key pointed at the wrong account.
+// ValidateCredentials proves the configured key can perform a read-only operation and reports which
+// kind of key it is: an account management key, an organization's region grant key, or an
+// organization's management key. It names the roles an operator is most likely to need, because
+// "HTTP 403" does not distinguish a wrong key from a right key pointed at the wrong account.
 //
-// An organization's region grant key is not an administrator of any account, so it cannot describe
-// one. It is recognised by listing the organization's region grants through the account instead.
+// With an account ID, DescribeAccount is the first probe. A successful describe is followed by a
+// directory read: an OrganizationManagementAccess key can read the organization's directory, while an
+// account key cannot. An organization's region grant key cannot describe any account, so it is
+// recognised by listing the organization's grants through the account instead.
+//
+// Without an account ID, only an organization management key is valid, and the directory read is the
+// probe.
 func (c *Client) ValidateCredentials(ctx context.Context) (CredentialKind, error) {
+	if c.accountID == "" {
+		if _, err := c.ListOrganizationGroups(ctx); err == nil {
+			return CredentialOrganizationManagement, nil
+		} else {
+			return "", fmt.Errorf("the configured management API key is not valid for an organization: set `account_id` with a key that has role %s for a single account, or use an organization API key with role %s and omit `account_id`: %w",
+				RoleManagementAccess, RoleOrganizationManagementAccess, err)
+		}
+	}
+
 	_, err := c.DescribeAccount(ctx)
 	if err == nil {
-		return CredentialAccount, nil
+		_, directoryErr := c.ListOrganizationGroups(ctx)
+		if directoryErr == nil {
+			return CredentialOrganizationManagement, nil
+		}
+		if api.IsUnauthorized(directoryErr) || api.IsForbidden(directoryErr) || api.IsNotFound(directoryErr) || api.IsBadRequest(directoryErr) {
+			return CredentialAccount, nil
+		}
+		return "", fmt.Errorf("the configured management API key can read account %s, but checking whether it has organization scope failed: %w",
+			c.accountID, directoryErr)
 	}
 	if api.IsUnauthorized(err) || api.IsForbidden(err) || api.IsNotFound(err) {
 		_, listErr := c.RegionGrants().List(ctx, RegionGrantOwnerOrganization)
@@ -77,8 +102,8 @@ func (c *Client) ValidateCredentials(ctx context.Context) (CredentialKind, error
 		return "", fmt.Errorf("the Restate Cloud management API key was rejected by %s: it is missing, malformed, or revoked: %w", c.baseURL, err)
 	case api.IsForbidden(err), api.IsNotFound(err):
 		// In practice both mean the same thing: this credential cannot see this account.
-		return "", fmt.Errorf("the configured management API key cannot read account %s: check that the key is account-scoped with role %s and that it belongs to this account, not another one, or that it is an organization key with role %s for the account's organization: %w",
-			c.accountID, RoleManagementAccess, RoleOrganizationRegionGrantAccess, err)
+		return "", fmt.Errorf("the configured management API key cannot read account %s: check that the key is account-scoped with role %s and that it belongs to this account, not another one, or that it is an organization key with role %s for the account's organization, or role %s for organization-wide management: %w",
+			c.accountID, RoleManagementAccess, RoleOrganizationRegionGrantAccess, RoleOrganizationManagementAccess, err)
 	default:
 		return "", err
 	}
@@ -95,10 +120,17 @@ const (
 	// OrganizationRegionGrantAccess: the organization's region grants and the regions built with them,
 	// in any of its accounts, and nothing else.
 	CredentialOrganizationRegionGrants CredentialKind = "organization-region-grants"
+	// CredentialOrganizationManagement is an organization key with role
+	// OrganizationManagementAccess: accounts, environments, webhooks, API keys, RBAC and region
+	// grants across the organization, without needing an account ID.
+	CredentialOrganizationManagement CredentialKind = "organization-management"
 )
 
 // GetAccountLimits reads the account's quota usage.
 func (c *Client) GetAccountLimits(ctx context.Context) (AccountLimits, error) {
+	if err := c.requireAccount("GetAccountLimits"); err != nil {
+		return AccountLimits{}, err
+	}
 	response, err := api.Execute[generated.GetAccountLimitsResponse](ctx, c.executor, "GetAccountLimits", api.RetryTransportErrors,
 		func(ctx context.Context) (*http.Response, error) {
 			return c.generated.GetAccountLimits(ctx, c.accountID, generated.GetAccountLimitsJSONRequestBody{})
@@ -124,6 +156,9 @@ func (c *Client) GetAccountLimits(ctx context.Context) (AccountLimits, error) {
 
 // ListRegions enumerates the regions this account may place environments in.
 func (c *Client) ListRegions(ctx context.Context) ([]Region, error) {
+	if err := c.requireAccount("ListRegions"); err != nil {
+		return nil, err
+	}
 	response, err := api.Execute[generated.ListRegionsResponse](ctx, c.executor, "ListRegions", api.RetryTransportErrors,
 		func(ctx context.Context) (*http.Response, error) {
 			return c.generated.ListRegions(ctx, c.accountID, generated.ListRegionsJSONRequestBody{})

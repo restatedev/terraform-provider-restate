@@ -61,6 +61,11 @@ const (
 	// RoleOrganizationRegionGrantAccess is the organization-scoped role that manages an
 	// organization's region grants and builds regions with them in any of its accounts.
 	RoleOrganizationRegionGrantAccess Role = "rst:role::OrganizationRegionGrantAccess"
+
+	// RoleOrganizationManagementAccess is the organization-scoped role that manages accounts,
+	// environments, webhooks, API keys, RBAC and region grants across the organization. The
+	// provider accepts it as a management key, including without an account_id.
+	RoleOrganizationManagementAccess Role = "rst:role::OrganizationManagementAccess"
 )
 
 // EnvironmentRoles lists the roles an environment-scoped API key may hold.
@@ -456,4 +461,71 @@ type CreateByokRegistrationKeyInput struct {
 	ProviderRegion string
 	// DisplayName is empty for the API's default.
 	DisplayName string
+}
+
+// RoleBindingScopeKind says where a role binding applies.
+type RoleBindingScopeKind string
+
+const (
+	RoleBindingScopeAccount      RoleBindingScopeKind = "ACCOUNT"
+	RoleBindingScopeOrganization RoleBindingScopeKind = "ORGANIZATION"
+)
+
+// RoleBindingScope is the scope a role binding lives at: one account, or the whole organization.
+type RoleBindingScope struct {
+	Kind           RoleBindingScopeKind
+	AccountID      string
+	OrganizationID string
+}
+
+// RoleBindingSubjectKind says who holds the roles.
+type RoleBindingSubjectKind string
+
+const (
+	RoleBindingSubjectUser                RoleBindingSubjectKind = "USER"
+	RoleBindingSubjectGroup               RoleBindingSubjectKind = "GROUP"
+	RoleBindingSubjectOrganizationMembers RoleBindingSubjectKind = "ORGANIZATION_MEMBERS"
+)
+
+// RoleBindingSubject is the user, directory group, or the organization's members a binding grants
+// roles to.
+type RoleBindingSubject struct {
+	Kind    RoleBindingSubjectKind
+	UserID  string
+	GroupID string
+}
+
+// RoleBinding is a subject's roles at one scope. Revision is the opaque expectedRevision token used
+// for conditional writes; it changes on every edit, including through an unbound binding.
+type RoleBinding struct {
+	Scope    RoleBindingScope
+	Subject  RoleBindingSubject
+	Roles    []string
+	Revision string
+	// InheritedFrom is set only on an organization-wide account-role binding visible from an
+	// account-scope listing. Inherited entries are never returned by Get or List, because they have
+	// no revision and belong to another scope.
+	InheritedFrom *RoleBindingScope
+}
+
+// OrganizationGroup is one directory group linked to the organization.
+type OrganizationGroup struct {
+	ID     string
+	Name   string
+	Status string
+}
+
+// OrganizationUser is one user in the organization.
+type OrganizationUser struct {
+	ID    string
+	Email string
+}
+
+// AccountSummary is one account the caller can see in the organization.
+type AccountSummary struct {
+	ID             string
+	Name           string
+	OrganizationID string
+	OwnershipType  string
+	Roles          []string
 }

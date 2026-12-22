@@ -17,6 +17,9 @@ import (
 //
 // Retry safety is RetryServerErrors: the call sets an absolute value, so repeating it changes nothing.
 func (r *ByocRegions) SetAccess(ctx context.Context, regionID string, access RegionAccess) (RegionAccess, error) {
+	if err := r.client.requireAccount("SetRegionAccess"); err != nil {
+		return RegionAccess{}, err
+	}
 	if regionID == "" {
 		return RegionAccess{}, errors.New("a region ID is required")
 	}

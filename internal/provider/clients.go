@@ -17,16 +17,59 @@ func requireCloudClient(data *providerData, typeName string, diags *diag.Diagnos
 	if !requireRegionGrantClient(data, typeName, diags) {
 		return false
 	}
-	if data.CloudCredential != cloud.CredentialOrganizationRegionGrants {
-		return true
+	if data.CloudCredential == cloud.CredentialOrganizationRegionGrants {
+		diags.AddError(
+			fmt.Sprintf("%s needs an account's management API key", typeName),
+			fmt.Sprintf("This provider instance authenticates with an organization API key with role `%s`, which "+
+				"reaches only the organization's region grants and the regions built with them. Use a provider alias "+
+				"configured with an account-scoped key with role `%s` for %s.",
+				cloud.RoleOrganizationRegionGrantAccess, cloud.RoleManagementAccess, typeName))
+		return false
 	}
-	diags.AddError(
-		fmt.Sprintf("%s needs an account's management API key", typeName),
-		fmt.Sprintf("This provider instance authenticates with an organization API key with role `%s`, which "+
-			"reaches only the organization's region grants and the regions built with them. Use a provider alias "+
-			"configured with an account-scoped key with role `%s` for %s.",
-			cloud.RoleOrganizationRegionGrantAccess, cloud.RoleManagementAccess, typeName))
-	return false
+	if data.Cloud.AccountID() == "" {
+		diags.AddError(
+			fmt.Sprintf("%s needs a Restate Cloud account", typeName),
+			fmt.Sprintf("This provider instance authenticates with an organization-management key but has no "+
+				"`account_id`, so it cannot address a single account for %s. Set `account_id` on the provider, or "+
+				"the `%s` environment variable. An organization-management key without `account_id` reaches only "+
+				"organization-scoped resources such as role bindings and directory lookups.",
+				typeName, envCloudAccountID))
+		return false
+	}
+	return true
+}
+
+// requireOrganizationManagementClient reports an actionable diagnostic when a role binding resource
+// or directory data source is used by a provider instance whose key is not an organization
+// management key. Account keys can manage their own account's resources but not organization-wide
+// RBAC or directory lookups.
+func requireOrganizationManagementClient(data *providerData, typeName string, diags *diag.Diagnostics) bool {
+	if data == nil || data.Cloud == nil {
+		diags.AddError(
+			fmt.Sprintf("%s requires Restate Cloud Management API configuration", typeName),
+			fmt.Sprintf("This provider instance has no Cloud Management API credentials, so it cannot use %s.\n\n"+
+				"Set `management_api_key` on the provider, or the `%s` environment variable, to an organization "+
+				"API key with role `%s`. `account_id` is optional for organization-scoped operations. If this "+
+				"configuration manages more than one account or environment, use a provider alias and set "+
+				"`provider = restate.<alias>` on the resource.",
+				typeName, envManagementAPIKey, cloud.RoleOrganizationManagementAccess))
+		return false
+	}
+	if data.CloudCredential != cloud.CredentialOrganizationManagement {
+		current := "an account-scoped key"
+		if data.CloudCredential == cloud.CredentialOrganizationRegionGrants {
+			current = fmt.Sprintf("an organization API key with role `%s`", cloud.RoleOrganizationRegionGrantAccess)
+		}
+		diags.AddError(
+			fmt.Sprintf("%s needs an organization management API key", typeName),
+			fmt.Sprintf("This provider instance authenticates with %s, which cannot read the organization's "+
+				"directory or manage role bindings. %s requires an organization API key with role `%s`; configure "+
+				"a provider alias with that key, and either omit `account_id` or set it to an account of the "+
+				"organization. An account key with role `%s` only manages that account's own resources.",
+				current, typeName, cloud.RoleOrganizationManagementAccess, cloud.RoleManagementAccess))
+		return false
+	}
+	return true
 }
 
 // requireRegionGrantClient is requireCloudClient for the region grant and BYOC region resources, which

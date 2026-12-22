@@ -47,6 +47,21 @@ func (e CheckPermissionRequest0Action) Valid() bool {
 	}
 }
 
+// Defines values for CheckPermissionRequest1Action.
+const (
+	LeaveAccount CheckPermissionRequest1Action = "LeaveAccount"
+)
+
+// Valid indicates whether the value is a known member of the CheckPermissionRequest1Action enum.
+func (e CheckPermissionRequest1Action) Valid() bool {
+	switch e {
+	case LeaveAccount:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateApiKeyResponseState.
 const (
 	CreateApiKeyResponseStateACTIVE  CreateApiKeyResponseState = "ACTIVE"
@@ -70,6 +85,7 @@ const (
 	CreateByokRegistrationKeyRequestCloudAws   CreateByokRegistrationKeyRequestCloud = "aws"
 	CreateByokRegistrationKeyRequestCloudAzure CreateByokRegistrationKeyRequestCloud = "azure"
 	CreateByokRegistrationKeyRequestCloudGcp   CreateByokRegistrationKeyRequestCloud = "gcp"
+	CreateByokRegistrationKeyRequestCloudKind  CreateByokRegistrationKeyRequestCloud = "kind"
 )
 
 // Valid indicates whether the value is a known member of the CreateByokRegistrationKeyRequestCloud enum.
@@ -80,6 +96,8 @@ func (e CreateByokRegistrationKeyRequestCloud) Valid() bool {
 	case CreateByokRegistrationKeyRequestCloudAzure:
 		return true
 	case CreateByokRegistrationKeyRequestCloudGcp:
+		return true
+	case CreateByokRegistrationKeyRequestCloudKind:
 		return true
 	default:
 		return false
@@ -107,6 +125,21 @@ func (e CreateEnvironmentRequestTierId) Valid() bool {
 	case CreateEnvironmentRequestTierIdPREMIUM:
 		return true
 	case CreateEnvironmentRequestTierIdSTARTER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateEnvironmentResponseStatus.
+const (
+	CreateEnvironmentResponseStatusPENDING CreateEnvironmentResponseStatus = "PENDING"
+)
+
+// Valid indicates whether the value is a known member of the CreateEnvironmentResponseStatus enum.
+func (e CreateEnvironmentResponseStatus) Valid() bool {
+	switch e {
+	case CreateEnvironmentResponseStatusPENDING:
 		return true
 	default:
 		return false
@@ -164,6 +197,24 @@ const (
 func (e CreateRegionRequestIdentity) Valid() bool {
 	switch e {
 	case Region:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateRegionRequestSetup.
+const (
+	CreateRegionRequestSetupGRANT     CreateRegionRequestSetup = "GRANT"
+	CreateRegionRequestSetupINSTALLER CreateRegionRequestSetup = "INSTALLER"
+)
+
+// Valid indicates whether the value is a known member of the CreateRegionRequestSetup enum.
+func (e CreateRegionRequestSetup) Valid() bool {
+	switch e {
+	case CreateRegionRequestSetupGRANT:
+		return true
+	case CreateRegionRequestSetupINSTALLER:
 		return true
 	default:
 		return false
@@ -539,6 +590,7 @@ func (e ListOrganizationRoleBindingsResponseItems1Kind) Valid() bool {
 // Defines values for OrganizationApiKeyRoleId.
 const (
 	RstRoleOrganizationAccountCreatorAccess OrganizationApiKeyRoleId = "rst:role::OrganizationAccountCreatorAccess"
+	RstRoleOrganizationManagementAccess     OrganizationApiKeyRoleId = "rst:role::OrganizationManagementAccess"
 	RstRoleOrganizationRegionGrantAccess    OrganizationApiKeyRoleId = "rst:role::OrganizationRegionGrantAccess"
 )
 
@@ -546,6 +598,8 @@ const (
 func (e OrganizationApiKeyRoleId) Valid() bool {
 	switch e {
 	case RstRoleOrganizationAccountCreatorAccess:
+		return true
+	case RstRoleOrganizationManagementAccess:
 		return true
 	case RstRoleOrganizationRegionGrantAccess:
 		return true
@@ -577,6 +631,7 @@ const (
 	RegionDescriptionCloudAws   RegionDescriptionCloud = "aws"
 	RegionDescriptionCloudAzure RegionDescriptionCloud = "azure"
 	RegionDescriptionCloudGcp   RegionDescriptionCloud = "gcp"
+	RegionDescriptionCloudKind  RegionDescriptionCloud = "kind"
 )
 
 // Valid indicates whether the value is a known member of the RegionDescriptionCloud enum.
@@ -587,6 +642,8 @@ func (e RegionDescriptionCloud) Valid() bool {
 	case RegionDescriptionCloudAzure:
 		return true
 	case RegionDescriptionCloudGcp:
+		return true
+	case RegionDescriptionCloudKind:
 		return true
 	default:
 		return false
@@ -712,16 +769,19 @@ func (e RegionKubernetesApiPending) Valid() bool {
 
 // Defines values for RegionSetup.
 const (
-	GRANT     RegionSetup = "GRANT"
-	INSTALLER RegionSetup = "INSTALLER"
+	RegionSetupBYOK      RegionSetup = "BYOK"
+	RegionSetupGRANT     RegionSetup = "GRANT"
+	RegionSetupINSTALLER RegionSetup = "INSTALLER"
 )
 
 // Valid indicates whether the value is a known member of the RegionSetup enum.
 func (e RegionSetup) Valid() bool {
 	switch e {
-	case GRANT:
+	case RegionSetupBYOK:
 		return true
-	case INSTALLER:
+	case RegionSetupGRANT:
+		return true
+	case RegionSetupINSTALLER:
 		return true
 	default:
 		return false
@@ -830,6 +890,24 @@ func (e ReserveByocRegionRequestCloud) Valid() bool {
 	case ReserveByocRegionRequestCloudAzure:
 		return true
 	case ReserveByocRegionRequestCloudGcp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReserveByocRegionRequestSoftware.
+const (
+	InstallationOperator ReserveByocRegionRequestSoftware = "installation-operator"
+	Legacy               ReserveByocRegionRequestSoftware = "legacy"
+)
+
+// Valid indicates whether the value is a known member of the ReserveByocRegionRequestSoftware enum.
+func (e ReserveByocRegionRequestSoftware) Valid() bool {
+	switch e {
+	case InstallationOperator:
+		return true
+	case Legacy:
 		return true
 	default:
 		return false
@@ -977,6 +1055,7 @@ const (
 	RstRoleCompleteAwakeableAccess RoleId = "rst:role::CompleteAwakeableAccess"
 	RstRoleFullAccess              RoleId = "rst:role::FullAccess"
 	RstRoleIngressAccess           RoleId = "rst:role::IngressAccess"
+	RstRoleIngressTunnelAccess     RoleId = "rst:role::IngressTunnelAccess"
 	RstRoleTunnelAccess            RoleId = "rst:role::TunnelAccess"
 )
 
@@ -990,6 +1069,8 @@ func (e RoleId) Valid() bool {
 	case RstRoleFullAccess:
 		return true
 	case RstRoleIngressAccess:
+		return true
+	case RstRoleIngressTunnelAccess:
 		return true
 	case RstRoleTunnelAccess:
 		return true
@@ -1165,6 +1246,16 @@ type CheckPermissionRequest0 struct {
 // CheckPermissionRequest0Action defines model for CheckPermissionRequest.0.Action.
 type CheckPermissionRequest0Action string
 
+// CheckPermissionRequest1 Whether the caller can remove themselves as a secondary owner of this personal account.
+type CheckPermissionRequest1 struct {
+	// AccountId Unique account identifier
+	AccountId AccountId                     `json:"accountId"`
+	Action    CheckPermissionRequest1Action `json:"action"`
+}
+
+// CheckPermissionRequest1Action defines model for CheckPermissionRequest.1.Action.
+type CheckPermissionRequest1Action string
+
 // CheckPermissionResponse defines model for CheckPermissionResponse.
 type CheckPermissionResponse struct {
 	// Allowed Whether the caller is authorized. Other checks may still prevent the operation.
@@ -1259,7 +1350,7 @@ type CreateApiKeyResponseState string
 
 // CreateByokRegistrationKeyRequest defines model for CreateByokRegistrationKeyRequest.
 type CreateByokRegistrationKeyRequest struct {
-	// Cloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
+	// Cloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure. kind is for Restate's own test clusters and is refused for every other account.
 	Cloud CreateByokRegistrationKeyRequestCloud `json:"cloud"`
 
 	// ProviderRegion The cloud's own name for where the region runs. The region must report the same name to register.
@@ -1269,7 +1360,7 @@ type CreateByokRegistrationKeyRequest struct {
 	RegionDisplayName *string `json:"regionDisplayName,omitempty"`
 }
 
-// CreateByokRegistrationKeyRequestCloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
+// CreateByokRegistrationKeyRequestCloud Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure. kind is for Restate's own test clusters and is refused for every other account.
 type CreateByokRegistrationKeyRequestCloud string
 
 // CreateByokRegistrationKeyResponse defines model for CreateByokRegistrationKeyResponse.
@@ -1319,7 +1410,13 @@ type CreateEnvironmentResponse struct {
 	CheckoutUrl   *string `json:"checkoutUrl,omitempty"`
 	EnvironmentId string  `json:"environmentId"`
 	Name          string  `json:"name"`
+
+	// Status PENDING when the environment exists but its creation is still running. Poll DescribeEnvironment until its status is ACTIVE. Absent when the creation finished before the response.
+	Status *CreateEnvironmentResponseStatus `json:"status,omitempty"`
 }
+
+// CreateEnvironmentResponseStatus PENDING when the environment exists but its creation is still running. Poll DescribeEnvironment until its status is ACTIVE. Absent when the creation finished before the response.
+type CreateEnvironmentResponseStatus string
 
 // CreateOrganizationApiKeyRequest defines model for CreateOrganizationApiKeyRequest.
 type CreateOrganizationApiKeyRequest struct {
@@ -1327,7 +1424,7 @@ type CreateOrganizationApiKeyRequest struct {
 	AllowedSourceCidrs *AllowedSourceCidrs `json:"allowedSourceCidrs,omitempty"`
 	Description        *string             `json:"description,omitempty"`
 
-	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization and deletes its empty accounts. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts. OrganizationManagementAccess manages accounts, environments, webhooks, API keys, RBAC and region grants across the organization.
 	RoleId OrganizationApiKeyRoleId `json:"roleId"`
 }
 
@@ -1340,7 +1437,7 @@ type CreateOrganizationApiKeyResponse struct {
 	KeyId              string              `json:"keyId"`
 	OrganizationId     string              `json:"organizationId"`
 
-	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization and deletes its empty accounts. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts. OrganizationManagementAccess manages accounts, environments, webhooks, API keys, RBAC and region grants across the organization.
 	RoleId OrganizationApiKeyRoleId `json:"roleId"`
 }
 
@@ -1406,8 +1503,8 @@ type CreateRegionRequest struct {
 	// Name Your name for the region, unique within the account: 3 to 40 lower-case letters, digits and hyphens. It is the region's key: creating a region again with the same name and settings returns the same region, so a create can be retried safely. It cannot be changed.
 	Name string `json:"name"`
 
-	// Setup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region set up with an installer in your project; new ones can no longer be created.
-	Setup *RegionSetup `json:"setup,omitempty"`
+	// Setup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region that Restate's earlier installer set up in your project, the Nuon GCP setup. New ones can no longer be created, and a region you build with the restate-byoc tool reports BYOK.
+	Setup *CreateRegionRequestSetup `json:"setup,omitempty"`
 }
 
 // CreateRegionRequestCloud defines model for CreateRegionRequest.Cloud.
@@ -1415,6 +1512,9 @@ type CreateRegionRequestCloud string
 
 // CreateRegionRequestIdentity Ask for a region that signs in to your cloud with a short-lived token of its own from Restate's issuer. Your grant then trusts the issuer and the region's subject, and no value Restate chose for you. Without it, Restate decides when the region is created. The region keeps that identity for its whole life, so a repeat of the create that asks for another one is refused. A stage that has no issuer, or does not take this request yet, refuses it too.
 type CreateRegionRequestIdentity string
+
+// CreateRegionRequestSetup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region that Restate's earlier installer set up in your project, the Nuon GCP setup. New ones can no longer be created, and a region you build with the restate-byoc tool reports BYOK.
+type CreateRegionRequestSetup string
 
 // CreateRegionResponse defines model for CreateRegionResponse.
 type CreateRegionResponse = RegionDescription
@@ -1724,6 +1824,21 @@ type DescribeEnvironmentResponse struct {
 
 	// ProviderIdentity Identities the environment presents to other clouds.
 	ProviderIdentity *struct {
+		// Aws Present in AWS regions where Restate Cloud sets up the environment. What a trust policy must allow for the environment to invoke your Lambda functions through an IAM role: sts:AssumeRole from roleArn with externalId, and sts:TagSession.
+		Aws *struct {
+			// ExternalId The `sts:ExternalId` the environment presents. Require it in your role's trust policy.
+			ExternalId string `json:"externalId"`
+
+			// RoleArn The AWS role the environment assumes your Lambda roles from. Name it as the `aws:PrincipalArn` in your role's trust policy.
+			RoleArn string `json:"roleArn"`
+
+			// SameAccountRoleTag Present in a BYOC region that Restate Cloud builds in your AWS account. The environment can assume a role in that same account only when the role carries this tag. Roles in other accounts need no tag.
+			SameAccountRoleTag *struct {
+				Key   string `json:"key"`
+				Value string `json:"value"`
+			} `json:"sameAccountRoleTag,omitempty"`
+		} `json:"aws,omitempty"`
+
 		// GcpFederation Present when the environment is configured to call IAM-protected Google Cloud services, such as private Cloud Run services, through AWS to Google Cloud workload identity federation. The environment uses it once it runs Restate 1.8.0 or later with this configuration applied.
 		GcpFederation *struct {
 			// AwsAccountId The AWS account that a Google Cloud workload identity pool provider must trust.
@@ -1756,6 +1871,36 @@ type DescribeRegionGrantRequest struct {
 
 // DescribeRegionGrantResponse defines model for DescribeRegionGrantResponse.
 type DescribeRegionGrantResponse = RegionGrantDescription
+
+// DescribeRegionReleaseRequest defines model for DescribeRegionReleaseRequest.
+type DescribeRegionReleaseRequest struct {
+	RegionId RegionId `json:"regionId"`
+}
+
+// DescribeRegionReleaseResponse defines model for DescribeRegionReleaseResponse.
+type DescribeRegionReleaseResponse struct {
+	// Changelog Every release with an entry, newest first, including releases newer than the one the region runs. A release from before the changelog existed may have none.
+	Changelog []ReleaseChangelogEntry `json:"changelog"`
+
+	// Held True when the region is held at the release it runs. Absent until the region first reports.
+	Held *bool `json:"held,omitempty"`
+
+	// NamedVersion The release Restate Cloud names for the region. The region moves to it unless the region is held, or its chart pins another release.
+	NamedVersion *string `json:"namedVersion,omitempty"`
+
+	// Pinned True when Restate staff pinned the named release, so the region does not follow newer releases.
+	Pinned   bool     `json:"pinned"`
+	RegionId RegionId `json:"regionId"`
+
+	// ReportedAt When the region last reported, as an ISO 8601 time.
+	ReportedAt *string `json:"reportedAt,omitempty"`
+
+	// Selection The release the region's installation operator chose. Present only for a region whose installation operator chooses its release, and only once it reports it.
+	Selection *ReleaseSelection `json:"selection,omitempty"`
+
+	// Version The release the region last reported it runs. Absent until the region first reports one.
+	Version *string `json:"version,omitempty"`
+}
 
 // DescribeRegionRequest defines model for DescribeRegionRequest.
 type DescribeRegionRequest struct {
@@ -2030,7 +2175,7 @@ type ListOrganizationApiKeysResponseApiKeys0 struct {
 	KeyId              string                                             `json:"keyId"`
 	OrganizationId     string                                             `json:"organizationId"`
 
-	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization and deletes its empty accounts. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts. OrganizationManagementAccess manages accounts, environments, webhooks, API keys, RBAC and region grants across the organization.
 	RoleId OrganizationApiKeyRoleId                     `json:"roleId"`
 	State  ListOrganizationApiKeysResponseApiKeys0State `json:"state"`
 }
@@ -2153,7 +2298,7 @@ type ListRegionsResponse struct {
 		RegionDisplayName *string `json:"regionDisplayName,omitempty"`
 		RegionName        string  `json:"regionName"`
 
-		// Status BYOC regions you created, including ones still being set up.
+		// Status BYOC regions you created and BYOK regions you registered, including ones still being set up.
 		Status *RegionStatus `json:"status,omitempty"`
 
 		// StatusReason Why the region has its status: PREPARING, AWAITING_SETUP, AWAITING_GRANT, CREATING_INFRASTRUCTURE, DEPLOYING, NEEDS_RESTATE_ATTENTION, SETUP_EXPIRED, REJECTED or ABORTED. More may be added: treat one you do not know by its status.
@@ -2212,7 +2357,7 @@ type NotImplementedError struct {
 	Message string  `json:"message"`
 }
 
-// OrganizationApiKeyRoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+// OrganizationApiKeyRoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization and deletes its empty accounts. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts. OrganizationManagementAccess manages accounts, environments, webhooks, API keys, RBAC and region grants across the organization.
 type OrganizationApiKeyRoleId string
 
 // PreconditionFailedError defines model for PreconditionFailedError.
@@ -2371,7 +2516,7 @@ type RegionDescription struct {
 		Kind RegionDescriptionRequiredActionKind `json:"kind"`
 	} `json:"requiredAction,omitempty"`
 
-	// Setup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region set up with an installer in your project; new ones can no longer be created.
+	// Setup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region that Restate's earlier installer set up in your project, the Nuon GCP setup. New ones can no longer be created, and a region you build with the restate-byoc tool reports BYOK. BYOK: a region that registered itself with a registration key, either one you installed in your own cluster with the BYOC chart or one you built with the restate-byoc tool. It has no name of its own, so the API shows its id as its name.
 	Setup RegionSetup `json:"setup"`
 
 	// Status PENDING while the region is being set up; DELETING and DELETED once its deletion starts.
@@ -2516,7 +2661,7 @@ type RegionKubernetesApi struct {
 // RegionKubernetesApiPending The API is going private, and its public endpoint stays on until Restate has confirmed its private route.
 type RegionKubernetesApiPending bool
 
-// RegionSetup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region set up with an installer in your project; new ones can no longer be created.
+// RegionSetup How Restate reaches your cloud. GRANT (the default): you grant Restate access with a Terraform module, and Restate builds and operates the region from outside your account. INSTALLER: a region that Restate's earlier installer set up in your project, the Nuon GCP setup. New ones can no longer be created, and a region you build with the restate-byoc tool reports BYOK. BYOK: a region that registered itself with a registration key, either one you installed in your own cluster with the BYOC chart or one you built with the restate-byoc tool. It has no name of its own, so the API shows its id as its name.
 type RegionSetup string
 
 // RegionStatus PENDING while the region is being set up; DELETING and DELETED once its deletion starts.
@@ -2612,6 +2757,34 @@ type RegisterByocRegionResponseStatus string
 // RegisterByocRegionResponseType Region type derived from `cloud`. Always an `xp-` type: a region registered here was provisioned by Restate's own Crossplane compositions, which is also what makes it control-plane-authored.
 type RegisterByocRegionResponseType string
 
+// ReleaseChangelogEntry defines model for ReleaseChangelogEntry.
+type ReleaseChangelogEntry struct {
+	// Changes What the release changes, one item each.
+	Changes []string `json:"changes"`
+
+	// Date The day the release was published, as YYYY-MM-DD.
+	Date    string `json:"date"`
+	Summary string `json:"summary"`
+
+	// Version The release version.
+	Version string `json:"version"`
+}
+
+// ReleaseSelection What the installation operator of a region chose to run, as it last reported it. A region whose installation operator chooses its release, such as one you built with the restate-byoc tool, reports this.
+type ReleaseSelection struct {
+	// Channel The release channel the region's installation operator follows, such as stable.
+	Channel string `json:"channel"`
+
+	// Message The installation operator's own text for the reason, kept to 1024 characters.
+	Message *string `json:"message,omitempty"`
+
+	// Reason A short code that says why the installation operator chose or kept this release. For example PinnedByCustomer and HeldByCustomer mean your own settings keep the region where it is, Settling means the installation operator waits after a recent release, MoveFailed means the chosen release could not be installed, and ChannelsUnavailable means the installation operator could not read the release channels. Other codes can appear, and an absent code means the installation operator reported none.
+	Reason *string `json:"reason,omitempty"`
+
+	// Version The release the installation operator chose. It can differ from the release the region runs while the move is in progress or has failed.
+	Version *string `json:"version,omitempty"`
+}
+
 // RemoveAccountSecondaryOwnerRequest defines model for RemoveAccountSecondaryOwnerRequest.
 type RemoveAccountSecondaryOwnerRequest struct {
 	SecondaryOwnerUserId string `json:"secondaryOwnerUserId"`
@@ -2630,22 +2803,31 @@ type ReserveByocRegionRequest struct {
 	// Cloud Cloud the region's cluster will run on.
 	Cloud ReserveByocRegionRequestCloud `json:"cloud"`
 
+	// KeepPullKey Only for `software` `installation-operator`, on a region that is reserved and whose installer has not registered. Mints a new `registrationKey` and revokes an unused earlier one, and leaves the image-pull key and the region as they are, so the answer carries no `imagePull`. The registration key expires after four hours, and a plain repeat would also replace the pull key that the cluster already pulls with. Answers 409 when the region has no such reservation, and 400 for other software.
+	KeepPullKey *bool `json:"keepPullKey,omitempty"`
+
 	// ProviderRegion The cloud's own name for where the region will run, as `RegisterByocRegion` takes it. On Azure the lowercase ARM location name.
 	ProviderRegion string `json:"providerRegion"`
 
 	// Region A short name for the region, unique across registrations. Identifies this registration so that repeating it is safe; the region's domain and Kubernetes objects are named after the generated region id instead.
 	Region string `json:"region"`
+
+	// Software What the region will run. `legacy`, the default, is the region `RegisterByocRegion` completes: it receives the cluster's credentials and Restate writes its release there. `installation-operator` reserves an `xp-<cloud>-v2` region that runs the BYOC chart, whose Crossplane claims live in the customer's cluster. It is completed by the region's installer, which registers with the one-use `registrationKey` this call returns, so `RegisterByocRegion` is not called and Restate receives no cluster credential. A repeat that names other software than the reservation was made with is refused.
+	Software *ReserveByocRegionRequestSoftware `json:"software,omitempty"`
 }
 
 // ReserveByocRegionRequestCloud Cloud the region's cluster will run on.
 type ReserveByocRegionRequestCloud string
+
+// ReserveByocRegionRequestSoftware What the region will run. `legacy`, the default, is the region `RegisterByocRegion` completes: it receives the cluster's credentials and Restate writes its release there. `installation-operator` reserves an `xp-<cloud>-v2` region that runs the BYOC chart, whose Crossplane claims live in the customer's cluster. It is completed by the region's installer, which registers with the one-use `registrationKey` this call returns, so `RegisterByocRegion` is not called and Restate receives no cluster credential. A repeat that names other software than the reservation was made with is refused.
+type ReserveByocRegionRequestSoftware string
 
 // ReserveByocRegionResponse defines model for ReserveByocRegionResponse.
 type ReserveByocRegionResponse struct {
 	// DomainName The domain registration gives the region. A region can configure its cluster with it before it registers: `RegisterByocRegion` refuses a `baseDomain` that would give the region another one. Absent on a stage with no BYOC domain.
 	DomainName *string `json:"domainName,omitempty"`
 
-	// ImagePull What a region with no cluster yet pulls its node-local registry with: a Restate API key for the registry proxy. Shown once. Absent when the region is already registered, since it holds the credential registration delivered. Calling again for the same account while the region is unregistered revokes the previous key and returns a new one. Registration replaces this key when it hands the region over, and keeps it working for 24 hours so the cluster can switch to the replacement. An unregistered reservation expires after 7 days, which revokes this key.
+	// ImagePull What a region with no cluster yet pulls its node-local registry with: a Restate API key for the registry proxy. Shown once. Absent when the region is already registered, since it holds the credential registration delivered. Calling again for the same account while the region is unregistered revokes the previous key and returns a new one, unless `keepPullKey` asks to leave it. Registration replaces this key when it hands the region over, and keeps it working for 24 hours so the cluster can switch to the replacement. An unregistered reservation expires after 7 days, which revokes this key.
 	ImagePull *struct {
 		Password string `json:"password"`
 		Registry string `json:"registry"`
@@ -2657,6 +2839,12 @@ type ReserveByocRegionResponse struct {
 
 	// RegionId The region's key. `RegisterByocRegion` for the same name completes this region.
 	RegionId string `json:"regionId"`
+
+	// RegistrationKey Only for `software` `installation-operator`. Registers this region once: the region's installer takes it as its registration Secret and activates the region with it. Shown only in this response. Calling again for the same account while the region is unregistered revokes an unused earlier key and returns a new one.
+	RegistrationKey *string `json:"registrationKey,omitempty"`
+
+	// RegistrationKeyExpiresAt When `registrationKey` stops working if the installer has not used it.
+	RegistrationKeyExpiresAt *string `json:"registrationKeyExpiresAt,omitempty"`
 }
 
 // RoleBindingEntry defines model for RoleBindingEntry.
@@ -2953,7 +3141,7 @@ type UpdateOrganizationApiKeyResponse struct {
 	KeyId              string              `json:"keyId"`
 	OrganizationId     string              `json:"organizationId"`
 
-	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts.
+	// RoleId Role of an organization-scoped API key. OrganizationAccountCreatorAccess creates accounts in the organization and deletes its empty accounts. OrganizationRegionGrantAccess manages the organization's region grants and builds regions with them in its accounts. OrganizationManagementAccess manages accounts, environments, webhooks, API keys, RBAC and region grants across the organization.
 	RoleId OrganizationApiKeyRoleId              `json:"roleId"`
 	State  UpdateOrganizationApiKeyResponseState `json:"state"`
 }
@@ -3127,6 +3315,9 @@ type DescribeRegionJSONRequestBody = DescribeRegionRequest
 // DescribeRegionGrantJSONRequestBody defines body for DescribeRegionGrant for application/json ContentType.
 type DescribeRegionGrantJSONRequestBody = DescribeRegionGrantRequest
 
+// DescribeRegionReleaseJSONRequestBody defines body for DescribeRegionRelease for application/json ContentType.
+type DescribeRegionReleaseJSONRequestBody = DescribeRegionReleaseRequest
+
 // DescribeWebhookJSONRequestBody defines body for DescribeWebhook for application/json ContentType.
 type DescribeWebhookJSONRequestBody = DescribeWebhookRequest
 
@@ -3223,6 +3414,32 @@ func (t *CheckPermissionRequest) FromCheckPermissionRequest0(v CheckPermissionRe
 
 // MergeCheckPermissionRequest0 performs a merge with any union data inside the CheckPermissionRequest, using the provided CheckPermissionRequest0
 func (t *CheckPermissionRequest) MergeCheckPermissionRequest0(v CheckPermissionRequest0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCheckPermissionRequest1 returns the union data inside the CheckPermissionRequest as a CheckPermissionRequest1
+func (t CheckPermissionRequest) AsCheckPermissionRequest1() (CheckPermissionRequest1, error) {
+	var body CheckPermissionRequest1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCheckPermissionRequest1 overwrites any union data inside the CheckPermissionRequest as the provided CheckPermissionRequest1
+func (t *CheckPermissionRequest) FromCheckPermissionRequest1(v CheckPermissionRequest1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCheckPermissionRequest1 performs a merge with any union data inside the CheckPermissionRequest, using the provided CheckPermissionRequest1
+func (t *CheckPermissionRequest) MergeCheckPermissionRequest1(v CheckPermissionRequest1) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -4367,12 +4584,16 @@ type ClientInterface interface {
 
 	// CreateEnvironmentWithBody Create a new environment
 	//
+	// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /{accountId}/CreateEnvironment (the `CreateEnvironment` operationId).
 	CreateEnvironmentWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateEnvironment Create a new environment
+	//
+	// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4427,7 +4648,7 @@ type ClientInterface interface {
 
 	// CreateWebhookWithBody Create an incoming webhook that sends requests to one handler of an environment
 	//
-	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4436,7 +4657,7 @@ type ClientInterface interface {
 
 	// CreateWebhook Create an incoming webhook that sends requests to one handler of an environment
 	//
-	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4694,6 +4915,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /{accountId}/DescribeRegionGrant (the `DescribeRegionGrant` operationId).
 	DescribeRegionGrant(ctx context.Context, accountId AccountId, body DescribeRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DescribeRegionReleaseWithBody Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+	DescribeRegionReleaseWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DescribeRegionRelease Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+	DescribeRegionRelease(ctx context.Context, accountId AccountId, body DescribeRegionReleaseJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DescribeWebhookWithBody Retrieve one incoming webhook, including the URL its sender posts to
 	//
@@ -6050,6 +6285,8 @@ func (c *Client) CreateByokRegistrationKey(ctx context.Context, accountId Accoun
 
 // CreateEnvironmentWithBody Create a new environment
 //
+// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /{accountId}/CreateEnvironment (the `CreateEnvironment` operationId).
@@ -6066,6 +6303,8 @@ func (c *Client) CreateEnvironmentWithBody(ctx context.Context, accountId Accoun
 }
 
 // CreateEnvironment Create a new environment
+//
+// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6190,7 +6429,7 @@ func (c *Client) CreateStripePortalSession(ctx context.Context, accountId Accoun
 
 // CreateWebhookWithBody Create an incoming webhook that sends requests to one handler of an environment
 //
-// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 //
 // Takes any type of body and a specified content type.
 //
@@ -6209,7 +6448,7 @@ func (c *Client) CreateWebhookWithBody(ctx context.Context, accountId AccountId,
 
 // CreateWebhook Create an incoming webhook that sends requests to one handler of an environment
 //
-// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6782,6 +7021,40 @@ func (c *Client) DescribeRegionGrantWithBody(ctx context.Context, accountId Acco
 // Corresponds with POST /{accountId}/DescribeRegionGrant (the `DescribeRegionGrant` operationId).
 func (c *Client) DescribeRegionGrant(ctx context.Context, accountId AccountId, body DescribeRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDescribeRegionGrantRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DescribeRegionReleaseWithBody Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+func (c *Client) DescribeRegionReleaseWithBody(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDescribeRegionReleaseRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DescribeRegionRelease Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+func (c *Client) DescribeRegionRelease(ctx context.Context, accountId AccountId, body DescribeRegionReleaseJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDescribeRegionReleaseRequest(c.Server, accountId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9750,6 +10023,53 @@ func NewDescribeRegionGrantRequestWithBody(server string, accountId AccountId, c
 	return req, nil
 }
 
+// NewDescribeRegionReleaseRequest calls the generic DescribeRegionRelease builder with application/json body
+func NewDescribeRegionReleaseRequest(server string, accountId AccountId, body DescribeRegionReleaseJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDescribeRegionReleaseRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewDescribeRegionReleaseRequestWithBody constructs an http.Request for the DescribeRegionRelease method, with any body, and a specified content type
+func NewDescribeRegionReleaseRequestWithBody(server string, accountId AccountId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "accountId", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/%s/DescribeRegionRelease", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewDescribeWebhookRequest calls the generic DescribeWebhook builder with application/json body
 func NewDescribeWebhookRequest(server string, accountId AccountId, body DescribeWebhookJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -11362,12 +11682,16 @@ type ClientWithResponsesInterface interface {
 
 	// CreateEnvironmentWithBodyWithResponse Create a new environment
 	//
+	// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /{accountId}/CreateEnvironment (the `CreateEnvironment` operationId).
 	CreateEnvironmentWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateEnvironmentHTTPResult, error)
 
 	// CreateEnvironmentWithResponse Create a new environment
+	//
+	// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11422,7 +11746,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithBodyWithResponse Create an incoming webhook that sends requests to one handler of an environment
 	//
-	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11431,7 +11755,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithResponse Create an incoming webhook that sends requests to one handler of an environment
 	//
-	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+	// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11689,6 +12013,20 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /{accountId}/DescribeRegionGrant (the `DescribeRegionGrant` operationId).
 	DescribeRegionGrantWithResponse(ctx context.Context, accountId AccountId, body DescribeRegionGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*DescribeRegionGrantHTTPResult, error)
+
+	// DescribeRegionReleaseWithBodyWithResponse Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+	DescribeRegionReleaseWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DescribeRegionReleaseHTTPResult, error)
+
+	// DescribeRegionReleaseWithResponse Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+	DescribeRegionReleaseWithResponse(ctx context.Context, accountId AccountId, body DescribeRegionReleaseJSONRequestBody, reqEditors ...RequestEditorFn) (*DescribeRegionReleaseHTTPResult, error)
 
 	// DescribeWebhookWithBodyWithResponse Retrieve one incoming webhook, including the URL its sender posts to
 	//
@@ -15338,6 +15676,89 @@ func (r DescribeRegionGrantHTTPResult) ContentType() string {
 	return ""
 }
 
+type DescribeRegionReleaseHTTPResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DescribeRegionReleaseResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ClientError
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *UnauthorizedError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ForbiddenError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ConflictError
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ServerInternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON200() *DescribeRegionReleaseResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON400() *ClientError {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON401() *UnauthorizedError {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON403() *ForbiddenError {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON409() *ConflictError {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DescribeRegionReleaseHTTPResult) GetJSON500() *ServerInternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DescribeRegionReleaseHTTPResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DescribeRegionReleaseHTTPResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DescribeRegionReleaseHTTPResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DescribeRegionReleaseHTTPResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type DescribeWebhookHTTPResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -17683,6 +18104,8 @@ func (c *ClientWithResponses) CreateByokRegistrationKeyWithResponse(ctx context.
 
 // CreateEnvironmentWithBodyWithResponse Create a new environment
 //
+// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /{accountId}/CreateEnvironment (the `CreateEnvironment` operationId).
@@ -17695,6 +18118,8 @@ func (c *ClientWithResponses) CreateEnvironmentWithBodyWithResponse(ctx context.
 }
 
 // CreateEnvironmentWithResponse Create a new environment
+//
+// A creation that takes longer than a few seconds answers 200 with `status` PENDING and the environment's id. Poll DescribeEnvironment until its status is ACTIVE.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17791,7 +18216,7 @@ func (c *ClientWithResponses) CreateStripePortalSessionWithResponse(ctx context.
 
 // CreateWebhookWithBodyWithResponse Create an incoming webhook that sends requests to one handler of an environment
 //
-// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17806,7 +18231,7 @@ func (c *ClientWithResponses) CreateWebhookWithBodyWithResponse(ctx context.Cont
 
 // CreateWebhookWithResponse Create an incoming webhook that sends requests to one handler of an environment
 //
-// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. Management API keys cannot list webhooks, so recovery may require another principal. The completed invocation journal is not retained.
+// Creates a webhook and returns metadata only. Call DescribeWebhook with the returned webhookId to retrieve its URL. The mode sets how the webhook delivers requests: async (the default) answers 202 as soon as Restate accepts the invocation and never returns the handler's result; sync waits for the handler, like a call to the environment's ingress, and returns its response to the sender; it answers 504 if the handler has not finished within 60 seconds (the invocation keeps running); most senders stop waiting much sooner, so sync handlers should answer within a few seconds. Sync mode is available only in regions where it is enabled; elsewhere CreateWebhook rejects it with 400. The mode cannot be changed after creation. Creating a webhook makes the configured handler publicly callable by anyone with its URL. The URL is a unique invocation address, not a secret credential or proof of sender identity. Handlers that require trusted senders must validate signatures or other application-level authentication. The optional idempotency-key header deduplicates retries while the invocation is running and for at least 60 seconds after completion; Restate prunes the result later, so the window can be longer. A key deduplicates only the same caller's retry of the identical request, for this operation and account; reusing the key for a different request is refused with 422. Use a new key for each new request and reuse it only for retries of that identical request. After that, a retry may still return the original response, or may create another webhook. If creation has an uncertain outcome, a principal with viewer access or a management API key can use ListWebhooks to recover the webhookId, then an authorized administrator can use DescribeWebhook to retrieve its URL. The completed invocation journal is not retained.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18258,6 +18683,32 @@ func (c *ClientWithResponses) DescribeRegionGrantWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseDescribeRegionGrantHTTPResult(rsp)
+}
+
+// DescribeRegionReleaseWithBodyWithResponse Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+func (c *ClientWithResponses) DescribeRegionReleaseWithBodyWithResponse(ctx context.Context, accountId AccountId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DescribeRegionReleaseHTTPResult, error) {
+	rsp, err := c.DescribeRegionReleaseWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDescribeRegionReleaseHTTPResult(rsp)
+}
+
+// DescribeRegionReleaseWithResponse Retrieve the release a BYOK region runs, including one built with the restate-byoc tool, the one named or chosen for it, and what each release changes
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /{accountId}/DescribeRegionRelease (the `DescribeRegionRelease` operationId).
+func (c *ClientWithResponses) DescribeRegionReleaseWithResponse(ctx context.Context, accountId AccountId, body DescribeRegionReleaseJSONRequestBody, reqEditors ...RequestEditorFn) (*DescribeRegionReleaseHTTPResult, error) {
+	rsp, err := c.DescribeRegionRelease(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDescribeRegionReleaseHTTPResult(rsp)
 }
 
 // DescribeWebhookWithBodyWithResponse Retrieve one incoming webhook, including the URL its sender posts to
@@ -21458,6 +21909,74 @@ func ParseDescribeRegionGrantHTTPResult(rsp *http.Response) (*DescribeRegionGran
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ServerInternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDescribeRegionReleaseHTTPResult parses an HTTP response from a DescribeRegionReleaseWithResponse call
+func ParseDescribeRegionReleaseHTTPResult(rsp *http.Response) (*DescribeRegionReleaseHTTPResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DescribeRegionReleaseHTTPResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DescribeRegionReleaseResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ClientError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ServerInternalError

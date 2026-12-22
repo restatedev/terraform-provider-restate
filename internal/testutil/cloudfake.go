@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"regexp"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -64,6 +65,33 @@ type CloudFake struct {
 	// OrganizationKey makes the key an organization's region grant key, which cannot describe the
 	// account.
 	OrganizationKey bool
+	// OrganizationManagementKey makes the key an organization's management key with role
+	// OrganizationManagementAccess: it can describe accounts, read the directory and manage role
+	// bindings across the organization, without an account ID.
+	OrganizationManagementKey bool
+	// OrgGroups and OrgUsers are the organization's directory. OrgGroups entries with an empty Status
+	// answer ACTIVE.
+	OrgGroups []FakeOrgGroup
+	OrgUsers  []FakeOrgUser
+	// Accounts are the accounts ListAccounts reports. Empty answers the fake's own account.
+	Accounts []FakeAccount
+	// RoleBindings is the in-memory binding store, keyed by scope and subject. Use SetRoleBinding or
+	// DeleteRoleBindingOutOfBand to change it out of band so revisions advance.
+	RoleBindings map[string]*FakeRoleBinding
+	// ConflictOnPutRoleBinding makes the next PutRoleBinding answer 409 once, simulating a race after
+	// the provider read the revision. ConflictOnDeleteRoleBinding does the same for DeleteRoleBinding.
+	// Both refuse a request with no expectedRevision instead of pretending a conditional write raced.
+	ConflictOnPutRoleBinding    bool
+	ConflictOnDeleteRoleBinding bool
+	// FailRoleBindingReadAfterPut makes the ListRoleBindings call immediately after a successful
+	// PutRoleBinding answer 403 once (non-retryable), so a test can prove a create that cannot
+	// re-read its binding still records state for cleanup.
+	FailRoleBindingReadAfterPut bool
+
+	knownAccountIDs  map[string]bool
+	failBindingReads int
+	revisionCounter  int
+	bindingRevisions map[string]string
 	// OrganizationID owns the account's ORGANIZATION grants.
 	OrganizationID string
 	// ConfirmFailure makes the background sign-in end in CONFIRMATION_FAILED with this message.
@@ -174,6 +202,40 @@ type FakeEnvironment struct {
 	pendingPolls int
 }
 
+// FakeOrgGroup is one directory group.
+type FakeOrgGroup struct {
+	ID     string
+	Name   string
+	Status string
+}
+
+// FakeOrgUser is one user in the organization.
+type FakeOrgUser struct {
+	ID    string
+	Email string
+}
+
+// FakeAccount is one account ListAccounts reports.
+type FakeAccount struct {
+	ID             string
+	Name           string
+	OrganizationID string
+	OwnershipType  string
+	Roles          []string
+}
+
+// FakeRoleBinding is one subject's roles at one scope.
+type FakeRoleBinding struct {
+	ScopeKind      string // ACCOUNT or ORGANIZATION
+	AccountID      string
+	OrganizationID string
+	SubjectKind    string // USER, GROUP or ORGANIZATION_MEMBERS
+	UserID         string
+	GroupID        string
+	Roles          []string
+	Revision       string
+}
+
 // FakeAPIKey is one API key's state.
 type FakeAPIKey struct {
 	ID            string
@@ -189,16 +251,19 @@ func NewCloudFake(t *testing.T, accountID string) *CloudFake {
 	t.Helper()
 
 	fake := &CloudFake{
-		APIServer:      NewAPIServer(t),
-		accountID:      accountID,
-		environments:   map[string]*FakeEnvironment{},
-		keys:           map[string]*FakeAPIKey{},
-		BillingMode:    "account",
-		grants:         map[string]*FakeRegionGrant{},
-		regions:        map[string]*FakeByocRegion{},
-		byokKeys:       map[string]*FakeByokKey{},
-		OrganizationID: "org_1",
-		Regions:        []string{"us-east-1", "eu-central-1"},
+		APIServer:        NewAPIServer(t),
+		accountID:        accountID,
+		environments:     map[string]*FakeEnvironment{},
+		keys:             map[string]*FakeAPIKey{},
+		BillingMode:      "account",
+		grants:           map[string]*FakeRegionGrant{},
+		regions:          map[string]*FakeByocRegion{},
+		byokKeys:         map[string]*FakeByokKey{},
+		RoleBindings:     map[string]*FakeRoleBinding{},
+		knownAccountIDs:  map[string]bool{accountID: true},
+		bindingRevisions: map[string]string{},
+		OrganizationID:   "org_1",
+		Regions:          []string{"us-east-1", "eu-central-1"},
 	}
 	fake.register()
 	return fake
@@ -343,6 +408,13 @@ func (f *CloudFake) register() {
 	f.OnFunc("DescribeApiKey", f.describeAPIKey)
 	f.OnFunc("ListApiKeys", f.listAPIKeys)
 	f.OnFunc("DeleteApiKey", f.deleteAPIKey)
+
+	f.OnFunc("ListOrganizationGroups", f.listOrganizationGroups)
+	f.OnFunc("ListOrganizationUsers", f.listOrganizationUsers)
+	f.OnFunc("ListAccounts", f.listAccounts)
+	f.OnFunc("ListRoleBindings", f.listRoleBindings)
+	f.OnFunc("PutRoleBinding", f.putRoleBinding)
+	f.OnFunc("DeleteRoleBinding", f.deleteRoleBinding)
 }
 
 func (f *CloudFake) createEnvironment(request Request) Response {
@@ -1256,6 +1328,410 @@ func (f *CloudFake) regionJSON(region *FakeByocRegion) map[string]any {
 		described["access"] = access
 	}
 	return described
+}
+
+// Directory and role-binding state. OrganizationManagementKey gates all of these: an account key or
+// an organization's region-grant key has no directory or RBAC access.
+
+type fakeRoleBindingScope struct {
+	Kind           string `json:"kind"`
+	AccountID      string `json:"accountId"`
+	OrganizationID string `json:"organizationId"`
+}
+
+type fakeRoleBindingSubject struct {
+	Kind    string `json:"kind"`
+	UserID  string `json:"userId"`
+	GroupID string `json:"groupId"`
+}
+
+func (f *CloudFake) requireOrganizationManagementKey() *Response {
+	if f.OrganizationManagementKey {
+		return nil
+	}
+	response := clientError(http.StatusForbidden, "this key cannot read the organization directory or manage role bindings")
+	return &response
+}
+
+func (f *CloudFake) scopeExistsLocked(scope fakeRoleBindingScope) bool {
+	switch scope.Kind {
+	case "ACCOUNT":
+		return scope.AccountID != "" && f.knownAccountIDs[scope.AccountID]
+	case "ORGANIZATION":
+		return scope.OrganizationID != "" && scope.OrganizationID == f.OrganizationID
+	default:
+		return false
+	}
+}
+
+// AllowAccountID lets role-binding requests address another known account, for tests that change a
+// provider's default account_id without recreating the fake.
+func (f *CloudFake) AllowAccountID(accountID string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.knownAccountIDs == nil {
+		f.knownAccountIDs = map[string]bool{}
+	}
+	f.knownAccountIDs[accountID] = true
+}
+
+func fakeRoleBindingKey(scope fakeRoleBindingScope, subject fakeRoleBindingSubject) string {
+	scopeID := scope.AccountID + scope.OrganizationID
+	subjectID := subject.UserID + subject.GroupID
+	return strings.Join([]string{scope.Kind, scopeID, subject.Kind, subjectID}, "|")
+}
+
+func fakeRoleBindingJSONScope(scope fakeRoleBindingScope) map[string]any {
+	switch scope.Kind {
+	case "ACCOUNT":
+		return map[string]any{"kind": "ACCOUNT", "accountId": scope.AccountID}
+	default:
+		return map[string]any{"kind": "ORGANIZATION", "organizationId": scope.OrganizationID}
+	}
+}
+
+func fakeRoleBindingJSONSubject(subject fakeRoleBindingSubject) map[string]any {
+	switch subject.Kind {
+	case "USER":
+		return map[string]any{"kind": "USER", "userId": subject.UserID}
+	case "GROUP":
+		return map[string]any{"kind": "GROUP", "groupId": subject.GroupID}
+	default:
+		return map[string]any{"kind": "ORGANIZATION_MEMBERS"}
+	}
+}
+
+func (f *CloudFake) nextRevisionLocked() string {
+	f.revisionCounter++
+	return fmt.Sprintf("rev_%d", f.revisionCounter)
+}
+
+func (f *CloudFake) revisionForLocked(key string) string {
+	if revision, ok := f.bindingRevisions[key]; ok {
+		return revision
+	}
+	revision := f.nextRevisionLocked()
+	f.bindingRevisions[key] = revision
+	return revision
+}
+
+func (f *CloudFake) bindingEntryJSON(binding FakeRoleBinding, scope fakeRoleBindingScope, subject fakeRoleBindingSubject, roles []string, revision string, inherited bool) map[string]any {
+	entry := map[string]any{
+		"scope":   fakeRoleBindingJSONScope(scope),
+		"subject": fakeRoleBindingJSONSubject(subject),
+		"roles":   roles,
+	}
+	if revision != "" {
+		entry["revision"] = revision
+	}
+	if inherited {
+		entry["inheritedFrom"] = map[string]any{"kind": "ORGANIZATION", "organizationId": scope.OrganizationID}
+	}
+	return entry
+}
+
+func (f *CloudFake) listOrganizationGroups(request Request) Response {
+	_ = request
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	groups := make([]map[string]any, 0, len(f.OrgGroups))
+	for _, group := range f.OrgGroups {
+		groups = append(groups, map[string]any{"groupId": group.ID, "name": group.Name, "status": group.Status})
+	}
+	return jsonResponse(http.StatusOK, map[string]any{"groups": groups})
+}
+
+func (f *CloudFake) listOrganizationUsers(request Request) Response {
+	_ = request
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	users := make([]map[string]any, 0, len(f.OrgUsers))
+	for _, user := range f.OrgUsers {
+		entry := map[string]any{"userId": user.ID}
+		if user.Email != "" {
+			entry["email"] = user.Email
+		}
+		users = append(users, entry)
+	}
+	return jsonResponse(http.StatusOK, map[string]any{"users": users})
+}
+
+func (f *CloudFake) listAccounts(request Request) Response {
+	_ = request
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	accounts := make([]map[string]any, 0, max(1, len(f.Accounts)))
+	if len(f.Accounts) == 0 {
+		accounts = append(accounts, map[string]any{
+			"accountId":      f.accountID,
+			"name":           "test-account",
+			"organizationId": f.OrganizationID,
+		})
+	} else {
+		for _, account := range f.Accounts {
+			entry := map[string]any{"accountId": account.ID, "name": account.Name}
+			if account.OrganizationID != "" {
+				entry["organizationId"] = account.OrganizationID
+			}
+			if account.OwnershipType != "" {
+				entry["ownershipType"] = account.OwnershipType
+			}
+			if len(account.Roles) > 0 {
+				entry["roles"] = account.Roles
+			}
+			accounts = append(accounts, entry)
+		}
+	}
+	return jsonResponse(http.StatusOK, map[string]any{"accounts": accounts})
+}
+
+func (f *CloudFake) listRoleBindings(request Request) Response {
+	var body struct {
+		Scope   fakeRoleBindingScope    `json:"scope"`
+		Subject *fakeRoleBindingSubject `json:"subject"`
+	}
+	if err := json.Unmarshal([]byte(request.Body), &body); err != nil {
+		return clientError(http.StatusBadRequest, "malformed request body")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	if !f.scopeExistsLocked(body.Scope) {
+		return clientError(http.StatusNotFound, "the scope does not exist")
+	}
+	if f.failBindingReads > 0 {
+		f.failBindingReads--
+		return clientError(http.StatusForbidden, "the role binding could not be read back")
+	}
+
+	items := make([]map[string]any, 0)
+	if body.Subject != nil {
+		subject := *body.Subject
+		key := fakeRoleBindingKey(body.Scope, subject)
+		revision := f.revisionForLocked(key)
+		roles := []string{}
+		if binding, ok := f.RoleBindings[key]; ok {
+			roles = append([]string{}, binding.Roles...)
+			revision = binding.Revision
+		}
+		items = append(items, f.bindingEntryJSON(FakeRoleBinding{}, body.Scope, subject, roles, revision, false))
+	} else {
+		keys := make([]string, 0, len(f.RoleBindings))
+		for key := range f.RoleBindings {
+			keys = append(keys, key)
+		}
+		slices.Sort(keys)
+		for _, key := range keys {
+			binding := f.RoleBindings[key]
+			if len(binding.Roles) == 0 {
+				continue
+			}
+			scope := fakeRoleBindingScope{Kind: binding.ScopeKind, AccountID: binding.AccountID, OrganizationID: binding.OrganizationID}
+			if scope != body.Scope {
+				continue
+			}
+			subject := fakeRoleBindingSubject{Kind: binding.SubjectKind, UserID: binding.UserID, GroupID: binding.GroupID}
+			revision := binding.Revision
+			if revision == "" {
+				revision = f.revisionForLocked(key)
+			}
+			items = append(items, f.bindingEntryJSON(*binding, scope, subject, append([]string{}, binding.Roles...), revision, false))
+		}
+	}
+
+	// An ACCOUNT-scope listing includes an inherited entry for every organization-wide account role
+	// binding: it carries the organization scope, no revision and inheritedFrom.
+	if body.Scope.Kind == "ACCOUNT" {
+		keys := make([]string, 0, len(f.RoleBindings))
+		for key := range f.RoleBindings {
+			keys = append(keys, key)
+		}
+		slices.Sort(keys)
+		for _, key := range keys {
+			binding := f.RoleBindings[key]
+			if binding.ScopeKind != "ORGANIZATION" || binding.OrganizationID != f.OrganizationID || len(binding.Roles) == 0 {
+				continue
+			}
+			subject := fakeRoleBindingSubject{Kind: binding.SubjectKind, UserID: binding.UserID, GroupID: binding.GroupID}
+			if body.Subject != nil && !fakeRoleBindingSubjectMatches(subject, *body.Subject) {
+				continue
+			}
+			accountRoles := make([]string, 0, len(binding.Roles))
+			for _, role := range binding.Roles {
+				if fakeIsAccountRole(role) {
+					accountRoles = append(accountRoles, role)
+				}
+			}
+			if len(accountRoles) == 0 {
+				continue
+			}
+			scope := fakeRoleBindingScope{Kind: "ORGANIZATION", OrganizationID: binding.OrganizationID}
+			items = append(items, f.bindingEntryJSON(FakeRoleBinding{}, scope, subject, accountRoles, "", true))
+		}
+	}
+	return jsonResponse(http.StatusOK, map[string]any{"items": items})
+}
+
+func fakeIsAccountRole(role string) bool {
+	return strings.HasPrefix(role, "restate/Account") || (role != "" && !strings.HasPrefix(role, "restate/"))
+}
+
+func fakeRoleBindingSubjectMatches(a, b fakeRoleBindingSubject) bool {
+	if a.Kind != b.Kind {
+		return false
+	}
+	switch a.Kind {
+	case "USER":
+		return a.UserID == b.UserID
+	case "GROUP":
+		return a.GroupID == b.GroupID
+	default:
+		return true
+	}
+}
+
+func (f *CloudFake) putRoleBinding(request Request) Response {
+	var body struct {
+		Scope            fakeRoleBindingScope   `json:"scope"`
+		Subject          fakeRoleBindingSubject `json:"subject"`
+		Roles            []string               `json:"roles"`
+		ExpectedRevision *string                `json:"expectedRevision"`
+	}
+	if err := json.Unmarshal([]byte(request.Body), &body); err != nil {
+		return clientError(http.StatusBadRequest, "malformed request body")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	if !f.scopeExistsLocked(body.Scope) {
+		return clientError(http.StatusNotFound, "the scope does not exist")
+	}
+	if f.ConflictOnPutRoleBinding {
+		f.ConflictOnPutRoleBinding = false
+		if body.ExpectedRevision == nil || *body.ExpectedRevision == "" {
+			return clientError(http.StatusBadRequest, "expectedRevision is required for a conditional PutRoleBinding")
+		}
+		return clientError(http.StatusConflict, "the role binding changed since expectedRevision was read")
+	}
+	if body.Subject.Kind == "ORGANIZATION_MEMBERS" && body.Scope.Kind != "ACCOUNT" {
+		return clientError(http.StatusBadRequest, "organization membership bindings are valid at ACCOUNT scope only")
+	}
+	if len(body.Roles) == 0 {
+		return clientError(http.StatusBadRequest, "roles must contain at least one role")
+	}
+	key := fakeRoleBindingKey(body.Scope, body.Subject)
+	current := f.revisionForLocked(key)
+	if body.ExpectedRevision != nil && *body.ExpectedRevision != current {
+		return clientError(http.StatusConflict, "the role binding changed since expectedRevision was read")
+	}
+	revision := f.nextRevisionLocked()
+	binding := &FakeRoleBinding{
+		ScopeKind:      body.Scope.Kind,
+		AccountID:      body.Scope.AccountID,
+		OrganizationID: body.Scope.OrganizationID,
+		SubjectKind:    body.Subject.Kind,
+		UserID:         body.Subject.UserID,
+		GroupID:        body.Subject.GroupID,
+		Roles:          append([]string{}, body.Roles...),
+		Revision:       revision,
+	}
+	f.RoleBindings[key] = binding
+	f.bindingRevisions[key] = revision
+	if f.FailRoleBindingReadAfterPut {
+		f.failBindingReads = 1
+	}
+	entry := f.bindingEntryJSON(*binding, body.Scope, body.Subject, binding.Roles, revision, false)
+	return jsonResponse(http.StatusOK, map[string]any{"binding": entry})
+}
+
+func (f *CloudFake) deleteRoleBinding(request Request) Response {
+	var body struct {
+		Scope            fakeRoleBindingScope   `json:"scope"`
+		Subject          fakeRoleBindingSubject `json:"subject"`
+		ExpectedRevision *string                `json:"expectedRevision"`
+	}
+	if err := json.Unmarshal([]byte(request.Body), &body); err != nil {
+		return clientError(http.StatusBadRequest, "malformed request body")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if failed := f.requireOrganizationManagementKey(); failed != nil {
+		return *failed
+	}
+	if !f.scopeExistsLocked(body.Scope) {
+		return clientError(http.StatusNotFound, "the scope does not exist")
+	}
+	if f.ConflictOnDeleteRoleBinding {
+		f.ConflictOnDeleteRoleBinding = false
+		if body.ExpectedRevision == nil || *body.ExpectedRevision == "" {
+			return clientError(http.StatusBadRequest, "expectedRevision is required for a conditional DeleteRoleBinding")
+		}
+		return clientError(http.StatusConflict, "the role binding changed since expectedRevision was read")
+	}
+	key := fakeRoleBindingKey(body.Scope, body.Subject)
+	current := f.revisionForLocked(key)
+	if body.ExpectedRevision != nil && *body.ExpectedRevision != current {
+		return clientError(http.StatusConflict, "the role binding changed since expectedRevision was read")
+	}
+	delete(f.RoleBindings, key)
+	revision := f.nextRevisionLocked()
+	f.bindingRevisions[key] = revision
+	return jsonResponse(http.StatusOK, map[string]any{})
+}
+
+// SetRoleBinding writes a binding directly, as another administrator would, and advances its
+// revision. Pass an empty roles slice to simulate someone clearing the roles outside Terraform.
+func (f *CloudFake) SetRoleBinding(scopeKind, accountID, organizationID, subjectKind, userID, groupID string, roles []string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	scope := fakeRoleBindingScope{Kind: scopeKind, AccountID: accountID, OrganizationID: organizationID}
+	subject := fakeRoleBindingSubject{Kind: subjectKind, UserID: userID, GroupID: groupID}
+	key := fakeRoleBindingKey(scope, subject)
+	revision := f.nextRevisionLocked()
+	f.bindingRevisions[key] = revision
+	if len(roles) == 0 {
+		delete(f.RoleBindings, key)
+		return revision
+	}
+	f.RoleBindings[key] = &FakeRoleBinding{
+		ScopeKind:      scopeKind,
+		AccountID:      accountID,
+		OrganizationID: organizationID,
+		SubjectKind:    subjectKind,
+		UserID:         userID,
+		GroupID:        groupID,
+		Roles:          append([]string{}, roles...),
+		Revision:       revision,
+	}
+	return revision
+}
+
+// DeleteRoleBindingOutOfBand removes a binding as another administrator would, advancing its
+// revision so a conditional write from stale state is refused.
+func (f *CloudFake) DeleteRoleBindingOutOfBand(scopeKind, accountID, organizationID, subjectKind, userID, groupID string) {
+	f.SetRoleBinding(scopeKind, accountID, organizationID, subjectKind, userID, groupID, nil)
+}
+
+// RoleBinding returns a binding's state, or nil when it has none.
+func (f *CloudFake) RoleBinding(scopeKind, accountID, organizationID, subjectKind, userID, groupID string) *FakeRoleBinding {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	scope := fakeRoleBindingScope{Kind: scopeKind, AccountID: accountID, OrganizationID: organizationID}
+	subject := fakeRoleBindingSubject{Kind: subjectKind, UserID: userID, GroupID: groupID}
+	return f.RoleBindings[fakeRoleBindingKey(scope, subject)]
 }
 
 func jsonResponse(status int, body map[string]any) Response {

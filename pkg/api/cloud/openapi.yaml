@@ -1347,6 +1347,9 @@ paths:
     post:
       operationId: CreateEnvironment
       summary: Create a new environment
+      description: A creation that takes longer than a few seconds answers 200 with
+        `status` PENDING and the environment's id. Poll DescribeEnvironment
+        until its status is ACTIVE.
       parameters:
         - in: path
           name: accountId
@@ -2024,7 +2027,8 @@ paths:
                 $ref: "#/components/schemas/NotFoundError"
         "409":
           description: The request conflicts with the current state of the resource. The
-            region is set up with an installer, or was built with another grant.
+            operation applies only to regions built with a grant, and this one
+            is an INSTALLER or BYOK region, or was built with another grant.
           content:
             application/json:
               schema:
@@ -2106,8 +2110,8 @@ paths:
                 $ref: "#/components/schemas/NotFoundError"
         "409":
           description: The request conflicts with the current state of the resource. The
-            region is set up with an installer, is not built yet, or is being
-            deleted.
+            region was not built with a grant (it is an INSTALLER or BYOK
+            region), is not built yet, or is being deleted.
           content:
             application/json:
               schema:
@@ -2188,8 +2192,8 @@ paths:
                 $ref: "#/components/schemas/NotFoundError"
         "409":
           description: The request conflicts with the current state of the resource. The
-            region is being deleted or created, still has environments, or is
-            set up with an installer.
+            region is being deleted or created, still has environments, or was
+            not built with a grant (it is an INSTALLER or BYOK region).
           content:
             application/json:
               schema:
@@ -2252,6 +2256,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NotFoundError"
+        "500":
+          description: Indicates a failure on the service-side. Generally this type of
+            error is retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerInternalError"
+  /{accountId}/DescribeRegionRelease:
+    post:
+      operationId: DescribeRegionRelease
+      summary: Retrieve the release a BYOK region runs, including one built with the
+        restate-byoc tool, the one named or chosen for it, and what each release
+        changes
+      parameters:
+        - in: path
+          name: accountId
+          schema:
+            $ref: "#/components/schemas/AccountId"
+          required: true
+          description: Unique account identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DescribeRegionReleaseRequest"
+      responses:
+        "200":
+          description: The operation completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DescribeRegionReleaseResponse"
+        "400":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientError"
+        "401":
+          description: The client has not provided a valid token for a principal
+            authorized to make the requested operation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: The principal is not allowed to make this request. The key's role
+            cannot read regions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: The resource does not exist, or belongs to another account. The
+            account does not own such a region.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+        "409":
+          description: The request conflicts with the current state of the resource. The
+            region was created by name, so its release is not described here. A
+            region you registered with the BYOC chart or built with the
+            restate-byoc tool answers with the release it runs and, when its
+            installation operator chooses its release, the release it chose.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictError"
         "500":
           description: Indicates a failure on the service-side. Generally this type of
             error is retryable.
@@ -2978,10 +3052,9 @@ paths:
         request and reuse it only for retries of that identical request. After
         that, a retry may still return the original response, or may create
         another webhook. If creation has an uncertain outcome, a principal with
-        viewer access can use ListWebhooks to recover the webhookId, then an
-        authorized administrator can use DescribeWebhook to retrieve its URL.
-        Management API keys cannot list webhooks, so recovery may require
-        another principal. The completed invocation journal is not retained."
+        viewer access or a management API key can use ListWebhooks to recover
+        the webhookId, then an authorized administrator can use DescribeWebhook
+        to retrieve its URL. The completed invocation journal is not retained."
       parameters:
         - in: path
           name: accountId
@@ -3579,7 +3652,24 @@ components:
           required:
             - action
           additionalProperties: false
+        - type: object
+          properties:
+            action:
+              type: string
+              const: LeaveAccount
+            accountId:
+              $ref: "#/components/schemas/AccountId"
+          required:
+            - action
+            - accountId
+          additionalProperties: false
+          description: Whether the caller can remove themselves as a secondary owner of
+            this personal account.
       type: object
+    AccountId:
+      type: string
+      description: Unique account identifier
+      example: acc_1b2DE3f40
     ListAccountsRequest:
       type: object
       properties: {}
@@ -3589,10 +3679,6 @@ components:
     ListOrganizationUsersRequest:
       type: object
       properties: {}
-    AccountId:
-      type: string
-      description: Unique account identifier
-      example: acc_1b2DE3f40
     PutAccountUserRoleBindingRequest:
       type: object
       properties:
@@ -3874,10 +3960,13 @@ components:
       enum:
         - rst:role::OrganizationAccountCreatorAccess
         - rst:role::OrganizationRegionGrantAccess
+        - rst:role::OrganizationManagementAccess
       description: Role of an organization-scoped API key.
-        OrganizationAccountCreatorAccess creates accounts in the organization.
-        OrganizationRegionGrantAccess manages the organization's region grants
-        and builds regions with them in its accounts.
+        OrganizationAccountCreatorAccess creates accounts in the organization
+        and deletes its empty accounts. OrganizationRegionGrantAccess manages
+        the organization's region grants and builds regions with them in its
+        accounts. OrganizationManagementAccess manages accounts, environments,
+        webhooks, API keys, RBAC and region grants across the organization.
     AllowedSourceCidrs:
       type: array
       items:
@@ -4056,6 +4145,31 @@ components:
             `RegisterByocRegion` takes it. On Azure the lowercase ARM location
             name.
           example: westeurope
+        software:
+          description: "What the region will run. `legacy`, the default, is the region
+            `RegisterByocRegion` completes: it receives the cluster's
+            credentials and Restate writes its release there.
+            `installation-operator` reserves an `xp-<cloud>-v2` region that runs
+            the BYOC chart, whose Crossplane claims live in the customer's
+            cluster. It is completed by the region's installer, which registers
+            with the one-use `registrationKey` this call returns, so
+            `RegisterByocRegion` is not called and Restate receives no cluster
+            credential. A repeat that names other software than the reservation
+            was made with is refused."
+          type: string
+          enum:
+            - legacy
+            - installation-operator
+        keepPullKey:
+          description: Only for `software` `installation-operator`, on a region that is
+            reserved and whose installer has not registered. Mints a new
+            `registrationKey` and revokes an unused earlier one, and leaves the
+            image-pull key and the region as they are, so the answer carries no
+            `imagePull`. The registration key expires after four hours, and a
+            plain repeat would also replace the pull key that the cluster
+            already pulls with. Answers 409 when the region has no such
+            reservation, and 400 for other software.
+          type: boolean
       required:
         - region
         - cloud
@@ -4214,7 +4328,10 @@ components:
             - gcp
             - aws
             - azure
-          description: Cloud the region's cluster runs on. BYOK supports GCP, AWS and Azure.
+            - kind
+          description: Cloud the region's cluster runs on. BYOK supports GCP, AWS and
+            Azure. kind is for Restate's own test clusters and is refused for
+            every other account.
         providerRegion:
           type: string
           minLength: 1
@@ -4276,7 +4393,16 @@ components:
           minLength: 1
           maxLength: 100
         setup:
-          $ref: "#/components/schemas/RegionSetup"
+          type: string
+          enum:
+            - INSTALLER
+            - GRANT
+          description: "How Restate reaches your cloud. GRANT (the default): you grant
+            Restate access with a Terraform module, and Restate builds and
+            operates the region from outside your account. INSTALLER: a region
+            that Restate's earlier installer set up in your project, the Nuon
+            GCP setup. New ones can no longer be created, and a region you build
+            with the restate-byoc tool reports BYOK."
         cloud:
           type: string
           enum:
@@ -4344,15 +4470,6 @@ components:
         - cloud
         - cloudRegion
       additionalProperties: false
-    RegionSetup:
-      type: string
-      enum:
-        - INSTALLER
-        - GRANT
-      description: "How Restate reaches your cloud. GRANT (the default): you grant
-        Restate access with a Terraform module, and Restate builds and operates
-        the region from outside your account. INSTALLER: a region set up with an
-        installer in your project; new ones can no longer be created."
     RegionGrantId:
       type: string
       pattern: ^rgr_[a-z0-9]+$
@@ -4442,6 +4559,14 @@ components:
         name:
           description: The region's name, in place of its id.
           type: string
+    DescribeRegionReleaseRequest:
+      type: object
+      properties:
+        regionId:
+          $ref: "#/components/schemas/RegionId"
+      required:
+        - regionId
+      additionalProperties: false
     CreateRegionGrantRequest:
       type: object
       properties:
@@ -4585,6 +4710,7 @@ components:
         - rst:role::AdminAccess
         - rst:role::CompleteAwakeableAccess
         - rst:role::TunnelAccess
+        - rst:role::IngressTunnelAccess
       description: Role identifier for an environment-scoped API key.
       example: rst:role::FullAccess
     ListApiKeysRequest:
@@ -5485,6 +5611,13 @@ components:
           pattern: ^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$
         checkoutUrl:
           type: string
+        status:
+          description: PENDING when the environment exists but its creation is still
+            running. Poll DescribeEnvironment until its status is ACTIVE. Absent
+            when the creation finished before the response.
+          type: string
+          enum:
+            - PENDING
       required:
         - environmentId
         - name
@@ -5566,7 +5699,8 @@ components:
                 description: "BYOC regions you created: the name you gave the region."
                 type: string
               status:
-                description: BYOC regions you created, including ones still being set up.
+                description: BYOC regions you created and BYOK regions you registered, including
+                  ones still being set up.
                 $ref: "#/components/schemas/RegionStatus"
               statusReason:
                 type: string
@@ -5626,10 +5760,10 @@ components:
             when the region is already registered, since it holds the credential
             registration delivered. Calling again for the same account while the
             region is unregistered revokes the previous key and returns a new
-            one. Registration replaces this key when it hands the region over,
-            and keeps it working for 24 hours so the cluster can switch to the
-            replacement. An unregistered reservation expires after 7 days, which
-            revokes this key."
+            one, unless `keepPullKey` asks to leave it. Registration replaces
+            this key when it hands the region over, and keeps it working for 24
+            hours so the cluster can switch to the replacement. An unregistered
+            reservation expires after 7 days, which revokes this key."
           type: object
           properties:
             registry:
@@ -5651,6 +5785,19 @@ components:
             - password
             - repositoryPrefix
           additionalProperties: false
+        registrationKey:
+          description: "Only for `software` `installation-operator`. Registers this region
+            once: the region's installer takes it as its registration Secret and
+            activates the region with it. Shown only in this response. Calling
+            again for the same account while the region is unregistered revokes
+            an unused earlier key and returns a new one."
+          example: rrk_1a2b3c.4d5e6f
+          type: string
+        registrationKeyExpiresAt:
+          description: When `registrationKey` stops working if the installer has not used
+            it.
+          example: 2026-11-16T22:00:00.000Z
+          type: string
       required:
         - regionId
       additionalProperties: false
@@ -5828,6 +5975,21 @@ components:
       additionalProperties: false
     CreateRegionResponse:
       $ref: "#/components/schemas/RegionDescription"
+    RegionSetup:
+      type: string
+      enum:
+        - INSTALLER
+        - GRANT
+        - BYOK
+      description: "How Restate reaches your cloud. GRANT (the default): you grant
+        Restate access with a Terraform module, and Restate builds and operates
+        the region from outside your account. INSTALLER: a region that Restate's
+        earlier installer set up in your project, the Nuon GCP setup. New ones
+        can no longer be created, and a region you build with the restate-byoc
+        tool reports BYOK. BYOK: a region that registered itself with a
+        registration key, either one you installed in your own cluster with the
+        BYOC chart or one you built with the restate-byoc tool. It has no name
+        of its own, so the API shows its id as its name."
     RegionGrantInputs:
       type: object
       properties:
@@ -5962,6 +6124,7 @@ components:
             - aws
             - azure
             - gcp
+            - kind
         cloudRegion:
           type: string
         aws:
@@ -6140,6 +6303,100 @@ components:
       $ref: "#/components/schemas/RegionDescription"
     DescribeRegionResponse:
       $ref: "#/components/schemas/RegionDescription"
+    DescribeRegionReleaseResponse:
+      type: object
+      properties:
+        regionId:
+          $ref: "#/components/schemas/RegionId"
+        version:
+          description: The release the region last reported it runs. Absent until the
+            region first reports one.
+          type: string
+        namedVersion:
+          description: The release Restate Cloud names for the region. The region moves to
+            it unless the region is held, or its chart pins another release.
+          type: string
+        pinned:
+          type: boolean
+          description: True when Restate staff pinned the named release, so the region
+            does not follow newer releases.
+        held:
+          description: True when the region is held at the release it runs. Absent until
+            the region first reports.
+          type: boolean
+        reportedAt:
+          description: When the region last reported, as an ISO 8601 time.
+          type: string
+        selection:
+          description: The release the region's installation operator chose. Present only
+            for a region whose installation operator chooses its release, and
+            only once it reports it.
+          $ref: "#/components/schemas/ReleaseSelection"
+        changelog:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReleaseChangelogEntry"
+          description: Every release with an entry, newest first, including releases newer
+            than the one the region runs. A release from before the changelog
+            existed may have none.
+      required:
+        - regionId
+        - pinned
+        - changelog
+      additionalProperties: false
+    ReleaseSelection:
+      type: object
+      properties:
+        channel:
+          type: string
+          description: The release channel the region's installation operator follows,
+            such as stable.
+        version:
+          description: The release the installation operator chose. It can differ from the
+            release the region runs while the move is in progress or has failed.
+          type: string
+        reason:
+          description: A short code that says why the installation operator chose or kept
+            this release. For example PinnedByCustomer and HeldByCustomer mean
+            your own settings keep the region where it is, Settling means the
+            installation operator waits after a recent release, MoveFailed means
+            the chosen release could not be installed, and ChannelsUnavailable
+            means the installation operator could not read the release channels.
+            Other codes can appear, and an absent code means the installation
+            operator reported none.
+          type: string
+        message:
+          description: The installation operator's own text for the reason, kept to 1024
+            characters.
+          type: string
+      required:
+        - channel
+      additionalProperties: false
+      description: What the installation operator of a region chose to run, as it last
+        reported it. A region whose installation operator chooses its release,
+        such as one you built with the restate-byoc tool, reports this.
+    ReleaseChangelogEntry:
+      type: object
+      properties:
+        version:
+          type: string
+          description: The release version.
+        date:
+          type: string
+          description: The day the release was published, as YYYY-MM-DD.
+        summary:
+          type: string
+        changes:
+          type: array
+          items:
+            type: string
+          description: What the release changes, one item each.
+      required:
+        - version
+        - date
+        - summary
+        - changes
+      additionalProperties: false
     CreateRegionGrantResponse:
       $ref: "#/components/schemas/RegionGrantDescription"
     RegionGrantStatus:
@@ -6400,6 +6657,45 @@ components:
               required:
                 - awsAccountId
                 - subject
+              additionalProperties: false
+            aws:
+              description: "Present in AWS regions where Restate Cloud sets up the
+                environment. What a trust policy must allow for the environment
+                to invoke your Lambda functions through an IAM role:
+                sts:AssumeRole from roleArn with externalId, and
+                sts:TagSession."
+              type: object
+              properties:
+                roleArn:
+                  type: string
+                  description: The AWS role the environment assumes your Lambda roles from. Name
+                    it as the `aws:PrincipalArn` in your role's trust policy.
+                  example: arn:aws:iam::654654156625:role/RestateCloud
+                externalId:
+                  type: string
+                  description: The `sts:ExternalId` the environment presents. Require it in your
+                    role's trust policy.
+                  example: env_201ab3cd
+                sameAccountRoleTag:
+                  description: Present in a BYOC region that Restate Cloud builds in your AWS
+                    account. The environment can assume a role in that same
+                    account only when the role carries this tag. Roles in other
+                    accounts need no tag.
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                      example: restate-invoker
+                    value:
+                      type: string
+                      example: arn:aws:iam::111122223333:role/rgn-1a2b3c-environment
+                  required:
+                    - key
+                    - value
+                  additionalProperties: false
+              required:
+                - roleArn
+                - externalId
               additionalProperties: false
           additionalProperties: false
       required:

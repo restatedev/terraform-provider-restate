@@ -35,6 +35,9 @@ var ErrRegionGone = errors.New("the BYOC region no longer exists")
 // Retry safety is RetryServerErrors: the name is the region's key within the account, and a repeat
 // with the same settings answers the same region.
 func (r *ByocRegions) Create(ctx context.Context, input CreateRegionInput) (ByocRegion, error) {
+	if err := r.client.requireAccount("CreateRegion"); err != nil {
+		return ByocRegion{}, err
+	}
 	if input.Name == "" {
 		return ByocRegion{}, errors.New("a region name is required")
 	}
@@ -42,7 +45,7 @@ func (r *ByocRegions) Create(ctx context.Context, input CreateRegionInput) (Byoc
 		return ByocRegion{}, errors.New("a region grant ID is required")
 	}
 
-	setup := generated.RegionSetup("GRANT")
+	setup := generated.CreateRegionRequestSetup("GRANT")
 	body := generated.CreateRegionJSONRequestBody{
 		Name:        input.Name,
 		Setup:       &setup,
@@ -91,6 +94,9 @@ func (r *ByocRegions) Create(ctx context.Context, input CreateRegionInput) (Byoc
 
 // Get describes one region by its ID, whatever its status.
 func (r *ByocRegions) Get(ctx context.Context, regionID string) (ByocRegion, error) {
+	if err := r.client.requireAccount("DescribeRegion"); err != nil {
+		return ByocRegion{}, err
+	}
 	if regionID == "" {
 		return ByocRegion{}, errors.New("a region ID is required")
 	}
@@ -133,6 +139,9 @@ func (r *ByocRegions) DeleteAndWait(ctx context.Context, regionID string) error 
 }
 
 func (r *ByocRegions) deleteOnce(ctx context.Context, regionID string) (bool, error) {
+	if err := r.client.requireAccount("DeleteRegion"); err != nil {
+		return false, err
+	}
 	if regionID == "" {
 		return false, errors.New("a region ID is required")
 	}

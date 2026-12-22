@@ -66,6 +66,9 @@ func TestDescribeAccountToleratesAnAccountWithNoSubscription(t *testing.T) {
 func TestValidateCredentialsSucceedsOnAReadableAccount(t *testing.T) {
 	server := testutil.NewAPIServer(t)
 	server.On("DescribeAccount", testutil.JSON(`{"environments":[]}`))
+	// An account key cannot read the organization directory, which is how the probe distinguishes
+	// it from an organization management key.
+	server.On("ListOrganizationGroups", testutil.Error(http.StatusForbidden, "not an organization key"))
 
 	kind, err := newClient(t, server).ValidateCredentials(context.Background())
 	if err != nil {
@@ -74,9 +77,108 @@ func TestValidateCredentialsSucceedsOnAReadableAccount(t *testing.T) {
 	if kind != cloud.CredentialAccount {
 		t.Errorf("kind = %q, want %q", kind, cloud.CredentialAccount)
 	}
-	// Validation must be exactly one read-only round trip, not a probe sequence.
 	if count := server.CallCount("DescribeAccount"); count != 1 {
 		t.Errorf("DescribeAccount called %d times, want 1", count)
+	}
+	if count := server.CallCount("ListOrganizationGroups"); count != 1 {
+		t.Errorf("ListOrganizationGroups called %d times, want 1", count)
+	}
+}
+
+// An organization management key can read an account it covers and the organization directory. Seeing
+// both makes it CredentialOrganizationManagement even when account_id is configured.
+func TestValidateCredentialsRecognisesAnOrganizationManagementKeyWithAnAccount(t *testing.T) {
+	server := testutil.NewAPIServer(t)
+	server.On("DescribeAccount", testutil.JSON(`{"environments":[]}`))
+	server.On("ListOrganizationGroups", testutil.JSON(`{"groups":[]}`))
+
+	kind, err := newClient(t, server).ValidateCredentials(context.Background())
+	if err != nil {
+		t.Fatalf("ValidateCredentials: %v", err)
+	}
+	if kind != cloud.CredentialOrganizationManagement {
+		t.Errorf("kind = %q, want %q", kind, cloud.CredentialOrganizationManagement)
+	}
+}
+
+func newOrganizationClient(t *testing.T, server *testutil.APIServer) *cloud.Client {
+	t.Helper()
+	client, err := cloud.New(cloud.Config{
+		BaseURL:           server.URL,
+		ManagementAPIKey:  testKey,
+		AllowInsecureHTTP: true,
+	})
+	if err != nil {
+		t.Fatalf("cloud.New: %v", err)
+	}
+	return client
+}
+
+func TestValidateCredentialsWithoutAnAccountProbesTheDirectory(t *testing.T) {
+	server := testutil.NewAPIServer(t)
+	server.On("ListOrganizationGroups", testutil.JSON(`{"groups":[]}`))
+
+	kind, err := newOrganizationClient(t, server).ValidateCredentials(context.Background())
+	if err != nil {
+		t.Fatalf("ValidateCredentials: %v", err)
+	}
+	if kind != cloud.CredentialOrganizationManagement {
+		t.Errorf("kind = %q, want %q", kind, cloud.CredentialOrganizationManagement)
+	}
+	if count := server.CallCount("DescribeAccount"); count != 0 {
+		t.Errorf("DescribeAccount called %d times without an account, want 0", count)
+	}
+}
+
+func TestValidateCredentialsWithoutAnAccountExplainsARejection(t *testing.T) {
+	server := testutil.NewAPIServer(t)
+	server.On("ListOrganizationGroups", testutil.Error(http.StatusForbidden, "not an organization key"))
+
+	_, err := newOrganizationClient(t, server).ValidateCredentials(context.Background())
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	for _, want := range []string{cloud.RoleOrganizationManagementAccess.String(), cloud.RoleManagementAccess.String(), "account_id"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q is missing %q", err, want)
+		}
+	}
+}
+
+// A failure other than a refusal while probing organization scope must not be silently turned into
+// "this is an account key": an outage is not proof of the key's kind.
+func TestValidateCredentialsReportsAnUnexpectedDirectoryProbeFailure(t *testing.T) {
+	server := testutil.NewAPIServer(t)
+	server.On("DescribeAccount", testutil.JSON(`{"environments":[]}`))
+	server.On("ListOrganizationGroups", testutil.Error(http.StatusBadGateway, "gateway error"))
+
+	_, err := newClient(t, server).ValidateCredentials(context.Background())
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	if strings.Contains(err.Error(), "CredentialAccount") {
+		t.Errorf("unexpected error: %v", err)
+	}
+}
+
+// A partially allowed probe: DescribeAccount works but ListOrganizationGroups answers 401/403/400,
+// which is how an account key looks. A 404 is not treated as "account key" because it means the
+// endpoint or route was missing.
+func TestValidateCredentialsTreatsDirectoryProbeRefusalsAsAnAccountKey(t *testing.T) {
+	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusBadRequest} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			server := testutil.NewAPIServer(t)
+			server.On("DescribeAccount", testutil.JSON(`{"environments":[]}`))
+			server.On("ListOrganizationGroups", testutil.Error(status, "not an organization"))
+
+			kind, err := newClient(t, server).ValidateCredentials(context.Background())
+			if err != nil {
+				t.Fatalf("ValidateCredentials: %v", err)
+			}
+			if kind != cloud.CredentialAccount {
+				t.Errorf("kind = %q, want %q", kind, cloud.CredentialAccount)
+			}
+		})
 	}
 }
 
