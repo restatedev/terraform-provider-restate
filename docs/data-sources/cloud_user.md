@@ -31,7 +31,7 @@ output "alice_user_id" {
   value = data.restate_cloud_user.alice.id
 }
 
-resource "restate_cloud_role_binding" "alice" {
+resource "restate_cloud_account_role_binding" "alice" {
   user_id = data.restate_cloud_user.alice.id
   roles   = ["restate/AccountAdmin"]
 }
@@ -46,4 +46,4 @@ resource "restate_cloud_role_binding" "alice" {
 
 ### Read-Only
 
-- `id` (String) User ID, for example `usr_1a2b3c`. Use it as `user_id` of `restate_cloud_role_binding`.
+- `id` (String) User ID, for example `usr_1a2b3c`. Use it as `user_id` of `restate_cloud_account_role_binding` or `restate_cloud_organization_role_binding`.

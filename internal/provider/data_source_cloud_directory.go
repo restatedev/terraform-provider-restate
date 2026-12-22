@@ -62,7 +62,7 @@ func (d *CloudGroupDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Group ID, for example `grp_1a2b3c`. Use it as `group_id` of `restate_cloud_role_binding`.",
+				MarkdownDescription: "Group ID, for example `grp_1a2b3c`. Use it as `group_id` of `restate_cloud_account_role_binding` or `restate_cloud_organization_role_binding`.",
 			},
 			"status": schema.StringAttribute{
 				Computed:            true,
@@ -321,7 +321,7 @@ func (d *CloudUserDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "User ID, for example `usr_1a2b3c`. Use it as `user_id` of `restate_cloud_role_binding`.",
+				MarkdownDescription: "User ID, for example `usr_1a2b3c`. Use it as `user_id` of `restate_cloud_account_role_binding` or `restate_cloud_organization_role_binding`.",
 			},
 		},
 	}

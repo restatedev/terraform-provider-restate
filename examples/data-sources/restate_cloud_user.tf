@@ -10,7 +10,7 @@ output "alice_user_id" {
   value = data.restate_cloud_user.alice.id
 }
 
-resource "restate_cloud_role_binding" "alice" {
+resource "restate_cloud_account_role_binding" "alice" {
   user_id = data.restate_cloud_user.alice.id
   roles   = ["restate/AccountAdmin"]
 }

@@ -33,7 +33,7 @@ output "platform_group_id" {
 }
 
 # Bind a role to the looked-up group. Referencing the data source creates a natural dependency.
-resource "restate_cloud_role_binding" "platform" {
+resource "restate_cloud_account_role_binding" "platform" {
   group_id = data.restate_cloud_group.platform.id
   roles    = ["restate/AccountReadOnly"]
 }
@@ -52,5 +52,5 @@ resource "restate_cloud_role_binding" "platform" {
 
 ### Read-Only
 
-- `id` (String) Group ID, for example `grp_1a2b3c`. Use it as `group_id` of `restate_cloud_role_binding`.
+- `id` (String) Group ID, for example `grp_1a2b3c`. Use it as `group_id` of `restate_cloud_account_role_binding` or `restate_cloud_organization_role_binding`.
 - `status` (String) Group lifecycle status: `ACTIVE` or `ARCHIVED`.
