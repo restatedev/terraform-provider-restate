@@ -574,6 +574,52 @@ resource "restate_cloud_role_binding" "test" {
 	}
 }
 
+func TestCloudRoleBindingUpdateReReadFailureRetainsState(t *testing.T) {
+	clearProviderEnvironment(t)
+	cloud := roleBindingTestFake(t)
+	config := func(roles string) string {
+		return organizationManagementProviderConfig(cloud.URL, true) + fmt.Sprintf(`
+resource "restate_cloud_role_binding" "test" {
+  user_id = "usr_1"
+  roles   = [%s]
+}
+`, roles)
+	}
+	var revAfterUpdate string
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protocolProviders(),
+		Steps: []resource.TestStep{
+			{Config: config(`"restate/AccountAdmin"`)},
+			{
+				PreConfig:   func() { cloud.FailRoleBindingReadAfterPut = true },
+				Config:      config(`"restate/AccountAdmin", "restate/AccountReadOnly"`),
+				ExpectError: regexp.MustCompile(`(?s)was updated but could not be read back.*terraform refresh`),
+			},
+			{
+				PreConfig: func() {
+					cloud.FailRoleBindingReadAfterPut = false
+					binding := cloud.RoleBinding("ACCOUNT", testProviderAccountID, "", "USER", "usr_1", "")
+					if binding == nil {
+						t.Fatal("binding disappeared after update")
+					}
+					revAfterUpdate = binding.Revision
+				},
+				Config: config(`"restate/AccountAdmin", "restate/AccountReadOnly"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrWith("restate_cloud_role_binding.test", "revision", func(got string) error {
+						if got == "" || got != revAfterUpdate {
+							return fmt.Errorf("revision = %q, want %q", got, revAfterUpdate)
+						}
+						return nil
+					}),
+					resource.TestCheckTypeSetElemAttr("restate_cloud_role_binding.test", "roles.*", "restate/AccountAdmin"),
+					resource.TestCheckTypeSetElemAttr("restate_cloud_role_binding.test", "roles.*", "restate/AccountReadOnly"),
+				),
+			},
+		},
+	})
+}
+
 func TestCloudRoleBindingProviderAccountChangeRequiresReplacement(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := roleBindingTestFake(t)

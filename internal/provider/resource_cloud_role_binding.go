@@ -441,7 +441,8 @@ func (r *CloudRoleBindingResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 
-	if _, err := r.data.Cloud.RoleBindings().Put(ctx, scope, subject, roles, revision); err != nil {
+	written, err := r.data.Cloud.RoleBindings().Put(ctx, scope, subject, roles, revision)
+	if err != nil {
 		if api.IsConflict(err) {
 			resp.Diagnostics.AddError("Restate Cloud role binding changed outside Terraform",
 				fmt.Sprintf("The role binding for %s at %s changed since revision %s was read, so the conditional "+
@@ -460,7 +461,16 @@ func (r *CloudRoleBindingResource) Update(ctx context.Context, req resource.Upda
 			resp.State.RemoveResource(ctx)
 			return
 		}
-		resp.Diagnostics.AddError("Could not read the Restate Cloud role binding after updating it", err.Error())
+		// Keep state aligned with the successful write so the next refresh/apply does not reuse the
+		// consumed revision and hit a spurious 409 conflict.
+		next := plan
+		r.applyRoleBindingState(ctx, &next, written, &resp.Diagnostics)
+		resp.Diagnostics.Append(resp.State.Set(ctx, &next)...)
+		resp.Diagnostics.AddError("Restate Cloud role binding was updated but could not be read back",
+			fmt.Sprintf("Role binding %s was updated at Restate Cloud, but reading it back failed. "+
+				"Its updated state and revision have been recorded so Terraform keeps track of it: "+
+				"run `terraform refresh` to reconcile it.\n\n%s",
+				state.ID.ValueString(), err.Error()))
 		return
 	}
 	if len(fresh.Roles) == 0 {
