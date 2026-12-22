@@ -23,6 +23,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # Pre-install a pinned Terraform CLI so terraform-plugin-testing finds it on PATH via
+      # fs.AnyVersion instead of querying checkpoint-api.hashicorp.com at test startup.
+      - uses: hashicorp/setup-terraform@v3.1.2
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
 
       - name: Check formatting
         run: |
