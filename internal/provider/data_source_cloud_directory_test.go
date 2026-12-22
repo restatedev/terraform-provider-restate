@@ -16,7 +16,7 @@ func directoryTestFake(t *testing.T) *testutil.CloudFake {
 	return cloud
 }
 
-func TestCloudOrganizationGroupDataSource(t *testing.T) {
+func TestCloudGroupDataSource(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 	cloud.OrgGroups = []testutil.FakeOrgGroup{
@@ -28,21 +28,21 @@ func TestCloudOrganizationGroupDataSource(t *testing.T) {
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_group" "lookup" {
+data "restate_cloud_group" "lookup" {
   name = "platform"
 }
 `,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "id", "grp_platform"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "name", "platform"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "status", "ACTIVE"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "include_archived", "false"),
+				resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "id", "grp_platform"),
+				resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "name", "platform"),
+				resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "status", "ACTIVE"),
+				resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "include_archived", "false"),
 			),
 		}},
 	})
 }
 
-func TestCloudOrganizationGroupDataSourceArchivedHandling(t *testing.T) {
+func TestCloudGroupDataSourceArchivedHandling(t *testing.T) {
 	t.Run("zero matches hints at archived group", func(t *testing.T) {
 		clearProviderEnvironment(t)
 		cloud := directoryTestFake(t)
@@ -52,7 +52,7 @@ func TestCloudOrganizationGroupDataSourceArchivedHandling(t *testing.T) {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_group" "lookup" {
+data "restate_cloud_group" "lookup" {
   name = "platform"
 }
 `,
@@ -70,15 +70,15 @@ data "restate_cloud_organization_group" "lookup" {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_group" "lookup" {
+data "restate_cloud_group" "lookup" {
   name             = "platform"
   include_archived = true
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "id", "grp_old"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "status", "ARCHIVED"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_group.lookup", "include_archived", "true"),
+					resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "id", "grp_old"),
+					resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "status", "ARCHIVED"),
+					resource.TestCheckResourceAttr("data.restate_cloud_group.lookup", "include_archived", "true"),
 				),
 			}},
 		})
@@ -93,7 +93,7 @@ data "restate_cloud_organization_group" "lookup" {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_group" "lookup" {
+data "restate_cloud_group" "lookup" {
   name             = "platform"
   include_archived = true
 }
@@ -115,7 +115,7 @@ data "restate_cloud_organization_group" "lookup" {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_group" "lookup" {
+data "restate_cloud_group" "lookup" {
   name = "platform"
 }
 `,
@@ -125,7 +125,7 @@ data "restate_cloud_organization_group" "lookup" {
 	})
 }
 
-func TestCloudOrganizationGroupsDataSource(t *testing.T) {
+func TestCloudGroupsDataSource(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 	cloud.OrgGroups = []testutil.FakeOrgGroup{
@@ -138,7 +138,7 @@ func TestCloudOrganizationGroupsDataSource(t *testing.T) {
 	}
 	config := func(includeArchived string) string {
 		return organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_groups" "all" {
+data "restate_cloud_groups" "all" {
   include_archived = ` + includeArchived + `
 }
 `
@@ -149,29 +149,29 @@ data "restate_cloud_organization_groups" "all" {
 			{
 				Config: config("true"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.#", "4"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.0.id", "grp_3"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.0.name", "alpha"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.0.status", "ACTIVE"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.1.id", "grp_2"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.2.id", "grp_1"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.2.status", "ARCHIVED"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.3.id", "grp_9"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.#", "4"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.0.id", "grp_3"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.0.name", "alpha"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.0.status", "ACTIVE"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.1.id", "grp_2"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.2.id", "grp_1"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.2.status", "ARCHIVED"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.3.id", "grp_9"),
 				),
 			},
 			{
 				Config: config("false"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.#", "2"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.0.id", "grp_3"),
-					resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.1.id", "grp_2"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.#", "2"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.0.id", "grp_3"),
+					resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.1.id", "grp_2"),
 				),
 			},
 		},
 	})
 }
 
-func TestCloudOrganizationGroupsDataSourceOnAnEmptyDirectory(t *testing.T) {
+func TestCloudGroupsDataSourceOnAnEmptyDirectory(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 
@@ -179,17 +179,17 @@ func TestCloudOrganizationGroupsDataSourceOnAnEmptyDirectory(t *testing.T) {
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_groups" "all" {}
+data "restate_cloud_groups" "all" {}
 `,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "groups.#", "0"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_groups.all", "include_archived", "true"),
+				resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "groups.#", "0"),
+				resource.TestCheckResourceAttr("data.restate_cloud_groups.all", "include_archived", "true"),
 			),
 		}},
 	})
 }
 
-func TestCloudOrganizationUserDataSource(t *testing.T) {
+func TestCloudUserDataSource(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 	cloud.OrgUsers = []testutil.FakeOrgUser{
@@ -201,19 +201,19 @@ func TestCloudOrganizationUserDataSource(t *testing.T) {
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_user" "lookup" {
+data "restate_cloud_user" "lookup" {
   email = "ALICE@example.com"
 }
 `,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_user.lookup", "id", "usr_1"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_user.lookup", "email", "ALICE@example.com"),
+				resource.TestCheckResourceAttr("data.restate_cloud_user.lookup", "id", "usr_1"),
+				resource.TestCheckResourceAttr("data.restate_cloud_user.lookup", "email", "ALICE@example.com"),
 			),
 		}},
 	})
 }
 
-func TestCloudOrganizationUserDataSourceFailures(t *testing.T) {
+func TestCloudUserDataSourceFailures(t *testing.T) {
 	t.Run("no match", func(t *testing.T) {
 		clearProviderEnvironment(t)
 		cloud := directoryTestFake(t)
@@ -223,7 +223,7 @@ func TestCloudOrganizationUserDataSourceFailures(t *testing.T) {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_user" "lookup" {
+data "restate_cloud_user" "lookup" {
   email = "nobody@example.com"
 }
 `,
@@ -244,7 +244,7 @@ data "restate_cloud_organization_user" "lookup" {
 			ProtoV6ProviderFactories: protocolProviders(),
 			Steps: []resource.TestStep{{
 				Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_user" "lookup" {
+data "restate_cloud_user" "lookup" {
   email = "same@example.com"
 }
 `,
@@ -254,7 +254,7 @@ data "restate_cloud_organization_user" "lookup" {
 	})
 }
 
-func TestCloudOrganizationUsersDataSource(t *testing.T) {
+func TestCloudUsersDataSource(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 	cloud.OrgUsers = []testutil.FakeOrgUser{
@@ -267,20 +267,20 @@ func TestCloudOrganizationUsersDataSource(t *testing.T) {
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_users" "all" {}
+data "restate_cloud_users" "all" {}
 `,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.#", "3"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.0.id", "usr_a"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.0.email", "a@example.com"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.1.id", "usr_c"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.2.id", "usr_b"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.#", "3"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.0.id", "usr_a"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.0.email", "a@example.com"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.1.id", "usr_c"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.2.id", "usr_b"),
 			),
 		}},
 	})
 }
 
-func TestCloudOrganizationUsersDataSourceReportsAbsentEmailAsEmpty(t *testing.T) {
+func TestCloudUsersDataSourceReportsAbsentEmailAsEmpty(t *testing.T) {
 	clearProviderEnvironment(t)
 	cloud := directoryTestFake(t)
 	cloud.OrgUsers = []testutil.FakeOrgUser{
@@ -292,13 +292,13 @@ func TestCloudOrganizationUsersDataSourceReportsAbsentEmailAsEmpty(t *testing.T)
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, false) + `
-data "restate_cloud_organization_users" "all" {}
+data "restate_cloud_users" "all" {}
 `,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.#", "2"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.0.id", "usr_none"),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.0.email", ""),
-				resource.TestCheckResourceAttr("data.restate_cloud_organization_users.all", "users.1.email", "a@example.com"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.#", "2"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.0.id", "usr_none"),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.0.email", ""),
+				resource.TestCheckResourceAttr("data.restate_cloud_users.all", "users.1.email", "a@example.com"),
 			),
 		}},
 	})
@@ -312,7 +312,7 @@ func TestCloudDirectoryDataSourceRejectsAnAccountKey(t *testing.T) {
 		ProtoV6ProviderFactories: protocolProviders(),
 		Steps: []resource.TestStep{{
 			Config: organizationManagementProviderConfig(cloud.URL, true) + `
-data "restate_cloud_organization_groups" "all" {}
+data "restate_cloud_groups" "all" {}
 `,
 			ExpectError: regexp.MustCompile(`(?s)needs an organization management API key.*rst:role::OrganizationManagementAccess`),
 		}},

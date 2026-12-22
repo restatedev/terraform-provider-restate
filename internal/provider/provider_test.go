@@ -119,7 +119,7 @@ func TestConfigureAcceptsAnOrganizationManagementKeyWithoutAnAccount(t *testing.
 				"cloud_api_url":      cloud.URL,
 				"management_api_key": "key_organization",
 			}) + `
-data "restate_cloud_organization_users" "probe" {}
+data "restate_cloud_users" "probe" {}
 `,
 		}},
 	})

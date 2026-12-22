@@ -16,33 +16,33 @@ import (
 	"github.com/restatedev/terraform-provider-restate/pkg/api/cloud"
 )
 
-// CloudOrganizationGroupDataSource looks up one directory group in the organization by name.
-type CloudOrganizationGroupDataSource struct {
+// CloudGroupDataSource looks up one directory group in the organization by name.
+type CloudGroupDataSource struct {
 	data *providerData
 }
 
 var (
-	_ datasource.DataSource              = (*CloudOrganizationGroupDataSource)(nil)
-	_ datasource.DataSourceWithConfigure = (*CloudOrganizationGroupDataSource)(nil)
+	_ datasource.DataSource              = (*CloudGroupDataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*CloudGroupDataSource)(nil)
 )
 
-// NewCloudOrganizationGroupDataSource returns the data source factory.
-func NewCloudOrganizationGroupDataSource() datasource.DataSource {
-	return &CloudOrganizationGroupDataSource{}
+// NewCloudGroupDataSource returns the data source factory.
+func NewCloudGroupDataSource() datasource.DataSource {
+	return &CloudGroupDataSource{}
 }
 
-func (d *CloudOrganizationGroupDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_cloud_organization_group"
+func (d *CloudGroupDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_cloud_group"
 }
 
-type cloudOrganizationGroupModel struct {
+type cloudGroupModel struct {
 	Name            types.String `tfsdk:"name"`
 	IncludeArchived types.Bool   `tfsdk:"include_archived"`
 	ID              types.String `tfsdk:"id"`
 	Status          types.String `tfsdk:"status"`
 }
 
-func (d *CloudOrganizationGroupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *CloudGroupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Look up a directory group linked to the Restate Cloud organization by name.\n\n" +
 			"By default only `ACTIVE` groups match; archived groups are ignored. Set `include_archived = true` to " +
@@ -72,15 +72,15 @@ func (d *CloudOrganizationGroupDataSource) Schema(_ context.Context, _ datasourc
 	}
 }
 
-func (d *CloudOrganizationGroupDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *CloudGroupDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	d.data = configureProviderData(req.ProviderData, &resp.Diagnostics)
 }
 
-func (d *CloudOrganizationGroupDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	if !requireOrganizationManagementClient(d.data, "restate_cloud_organization_group", &resp.Diagnostics) {
+func (d *CloudGroupDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	if !requireOrganizationManagementClient(d.data, "restate_cloud_group", &resp.Diagnostics) {
 		return
 	}
-	var config cloudOrganizationGroupModel
+	var config cloudGroupModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -126,7 +126,7 @@ func (d *CloudOrganizationGroupDataSource) Read(ctx context.Context, req datasou
 		return
 	case 1:
 		group := matches[0]
-		state := cloudOrganizationGroupModel{
+		state := cloudGroupModel{
 			Name:            config.Name,
 			IncludeArchived: types.BoolValue(includeArchived),
 			ID:              types.StringValue(group.ID),
@@ -146,34 +146,34 @@ func (d *CloudOrganizationGroupDataSource) Read(ctx context.Context, req datasou
 			candidates = append(candidates, fmt.Sprintf("%s (%s)", group.ID, group.Status))
 		}
 		resp.Diagnostics.AddError("Multiple Restate Cloud organization groups match",
-			fmt.Sprintf("Group name %q matches %d groups: %s. Use `restate_cloud_organization_groups` to inspect "+
+			fmt.Sprintf("Group name %q matches %d groups: %s. Use `restate_cloud_groups` to inspect "+
 				"them, and reference the group you mean by its `grp_...` ID.",
 				name, len(matches), strings.Join(candidates, ", ")))
 		return
 	}
 }
 
-// CloudOrganizationGroupsDataSource lists every directory group in the organization, active and by
+// CloudGroupsDataSource lists every directory group in the organization, active and by
 // default archived too.
-type CloudOrganizationGroupsDataSource struct {
+type CloudGroupsDataSource struct {
 	data *providerData
 }
 
 var (
-	_ datasource.DataSource              = (*CloudOrganizationGroupsDataSource)(nil)
-	_ datasource.DataSourceWithConfigure = (*CloudOrganizationGroupsDataSource)(nil)
+	_ datasource.DataSource              = (*CloudGroupsDataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*CloudGroupsDataSource)(nil)
 )
 
-// NewCloudOrganizationGroupsDataSource returns the data source factory.
-func NewCloudOrganizationGroupsDataSource() datasource.DataSource {
-	return &CloudOrganizationGroupsDataSource{}
+// NewCloudGroupsDataSource returns the data source factory.
+func NewCloudGroupsDataSource() datasource.DataSource {
+	return &CloudGroupsDataSource{}
 }
 
-func (d *CloudOrganizationGroupsDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_cloud_organization_groups"
+func (d *CloudGroupsDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_cloud_groups"
 }
 
-type cloudOrganizationGroupsModel struct {
+type cloudGroupsModel struct {
 	IncludeArchived types.Bool `tfsdk:"include_archived"`
 	Groups          types.List `tfsdk:"groups"`
 }
@@ -184,11 +184,11 @@ var directoryGroupAttributes = map[string]attr.Type{
 	"status": types.StringType,
 }
 
-func (d *CloudOrganizationGroupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *CloudGroupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "List directory groups linked to the Restate Cloud organization.\n\n" +
 			"The list is deterministically sorted with `ACTIVE` before `ARCHIVED`, then by name, then by ID, so " +
-			"references such as `restate_cloud_organization_groups.all.groups[0].id` are stable.\n\n" +
+			"references such as `restate_cloud_groups.all.groups[0].id` are stable.\n\n" +
 			"Requires an organization API key with role `" + string(cloud.RoleOrganizationManagementAccess) + "`.",
 		Attributes: map[string]schema.Attribute{
 			"include_archived": schema.BoolAttribute{
@@ -211,15 +211,15 @@ func (d *CloudOrganizationGroupsDataSource) Schema(_ context.Context, _ datasour
 	}
 }
 
-func (d *CloudOrganizationGroupsDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *CloudGroupsDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	d.data = configureProviderData(req.ProviderData, &resp.Diagnostics)
 }
 
-func (d *CloudOrganizationGroupsDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	if !requireOrganizationManagementClient(d.data, "restate_cloud_organization_groups", &resp.Diagnostics) {
+func (d *CloudGroupsDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	if !requireOrganizationManagementClient(d.data, "restate_cloud_groups", &resp.Diagnostics) {
 		return
 	}
-	var config cloudOrganizationGroupsModel
+	var config cloudGroupsModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -265,7 +265,7 @@ func (d *CloudOrganizationGroupsDataSource) Read(ctx context.Context, req dataso
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	state := cloudOrganizationGroupsModel{
+	state := cloudGroupsModel{
 		IncludeArchived: types.BoolValue(includeArchived),
 		Groups:          list,
 	}
@@ -283,31 +283,31 @@ func directoryGroupStatusRank(status string) int {
 	}
 }
 
-// CloudOrganizationUserDataSource looks up one directory user in the organization by email.
-type CloudOrganizationUserDataSource struct {
+// CloudUserDataSource looks up one directory user in the organization by email.
+type CloudUserDataSource struct {
 	data *providerData
 }
 
 var (
-	_ datasource.DataSource              = (*CloudOrganizationUserDataSource)(nil)
-	_ datasource.DataSourceWithConfigure = (*CloudOrganizationUserDataSource)(nil)
+	_ datasource.DataSource              = (*CloudUserDataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*CloudUserDataSource)(nil)
 )
 
-// NewCloudOrganizationUserDataSource returns the data source factory.
-func NewCloudOrganizationUserDataSource() datasource.DataSource {
-	return &CloudOrganizationUserDataSource{}
+// NewCloudUserDataSource returns the data source factory.
+func NewCloudUserDataSource() datasource.DataSource {
+	return &CloudUserDataSource{}
 }
 
-func (d *CloudOrganizationUserDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_cloud_organization_user"
+func (d *CloudUserDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_cloud_user"
 }
 
-type cloudOrganizationUserModel struct {
+type cloudUserModel struct {
 	Email types.String `tfsdk:"email"`
 	ID    types.String `tfsdk:"id"`
 }
 
-func (d *CloudOrganizationUserDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *CloudUserDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Look up a user in the Restate Cloud organization by email address.\n\n" +
 			"Zero matches and multiple matches are errors; an ambiguous match lists the candidate `usr_...` " +
@@ -327,15 +327,15 @@ func (d *CloudOrganizationUserDataSource) Schema(_ context.Context, _ datasource
 	}
 }
 
-func (d *CloudOrganizationUserDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *CloudUserDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	d.data = configureProviderData(req.ProviderData, &resp.Diagnostics)
 }
 
-func (d *CloudOrganizationUserDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	if !requireOrganizationManagementClient(d.data, "restate_cloud_organization_user", &resp.Diagnostics) {
+func (d *CloudUserDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	if !requireOrganizationManagementClient(d.data, "restate_cloud_user", &resp.Diagnostics) {
 		return
 	}
-	var config cloudOrganizationUserModel
+	var config cloudUserModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -358,7 +358,7 @@ func (d *CloudOrganizationUserDataSource) Read(ctx context.Context, req datasour
 			fmt.Sprintf("No user with email %q exists in the Restate Cloud organization.", email))
 		return
 	case 1:
-		state := cloudOrganizationUserModel{
+		state := cloudUserModel{
 			Email: config.Email,
 			ID:    types.StringValue(matches[0].ID),
 		}
@@ -373,33 +373,33 @@ func (d *CloudOrganizationUserDataSource) Read(ctx context.Context, req datasour
 			ids = append(ids, user.ID)
 		}
 		resp.Diagnostics.AddError("Multiple Restate Cloud organization users match",
-			fmt.Sprintf("Email %q matches %d users: %s. Use `restate_cloud_organization_users` to inspect the "+
+			fmt.Sprintf("Email %q matches %d users: %s. Use `restate_cloud_users` to inspect the "+
 				"directory, and reference the user you mean by its `usr_...` ID.",
 				email, len(matches), strings.Join(ids, ", ")))
 		return
 	}
 }
 
-// CloudOrganizationUsersDataSource lists every user in the organization.
-type CloudOrganizationUsersDataSource struct {
+// CloudUsersDataSource lists every user in the organization.
+type CloudUsersDataSource struct {
 	data *providerData
 }
 
 var (
-	_ datasource.DataSource              = (*CloudOrganizationUsersDataSource)(nil)
-	_ datasource.DataSourceWithConfigure = (*CloudOrganizationUsersDataSource)(nil)
+	_ datasource.DataSource              = (*CloudUsersDataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*CloudUsersDataSource)(nil)
 )
 
-// NewCloudOrganizationUsersDataSource returns the data source factory.
-func NewCloudOrganizationUsersDataSource() datasource.DataSource {
-	return &CloudOrganizationUsersDataSource{}
+// NewCloudUsersDataSource returns the data source factory.
+func NewCloudUsersDataSource() datasource.DataSource {
+	return &CloudUsersDataSource{}
 }
 
-func (d *CloudOrganizationUsersDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_cloud_organization_users"
+func (d *CloudUsersDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_cloud_users"
 }
 
-type cloudOrganizationUsersModel struct {
+type cloudUsersModel struct {
 	Users types.List `tfsdk:"users"`
 }
 
@@ -408,7 +408,7 @@ var directoryUserAttributes = map[string]attr.Type{
 	"email": types.StringType,
 }
 
-func (d *CloudOrganizationUsersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+func (d *CloudUsersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "List every user in the Restate Cloud organization.\n\n" +
 			"The list is sorted by email, then by ID, so indexing into it is deterministic.\n\n" +
@@ -428,12 +428,12 @@ func (d *CloudOrganizationUsersDataSource) Schema(_ context.Context, _ datasourc
 	}
 }
 
-func (d *CloudOrganizationUsersDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *CloudUsersDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	d.data = configureProviderData(req.ProviderData, &resp.Diagnostics)
 }
 
-func (d *CloudOrganizationUsersDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
-	if !requireOrganizationManagementClient(d.data, "restate_cloud_organization_users", &resp.Diagnostics) {
+func (d *CloudUsersDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
+	if !requireOrganizationManagementClient(d.data, "restate_cloud_users", &resp.Diagnostics) {
 		return
 	}
 	users, err := d.data.Cloud.ListOrganizationUsers(ctx)
@@ -462,5 +462,5 @@ func (d *CloudOrganizationUsersDataSource) Read(ctx context.Context, _ datasourc
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &cloudOrganizationUsersModel{Users: list})...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &cloudUsersModel{Users: list})...)
 }

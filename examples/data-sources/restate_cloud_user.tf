@@ -2,15 +2,15 @@
 # that list candidate IDs. Needs an organization API key with role
 # rst:role::OrganizationManagementAccess.
 
-data "restate_cloud_organization_user" "alice" {
+data "restate_cloud_user" "alice" {
   email = "alice@example.com"
 }
 
 output "alice_user_id" {
-  value = data.restate_cloud_organization_user.alice.id
+  value = data.restate_cloud_user.alice.id
 }
 
 resource "restate_cloud_role_binding" "alice" {
-  user_id = data.restate_cloud_organization_user.alice.id
+  user_id = data.restate_cloud_user.alice.id
   roles   = ["restate/AccountAdmin"]
 }
