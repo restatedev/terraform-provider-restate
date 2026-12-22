@@ -43,8 +43,6 @@ func TestNewValidatesConfiguration(t *testing.T) {
 		cfg  cloud.Config
 		want string
 	}{
-		{"missing account", cloud.Config{ManagementAPIKey: "k"}, "account ID is required"},
-		{"blank account", cloud.Config{AccountID: "  ", ManagementAPIKey: "k"}, "account ID is required"},
 		{"missing key", cloud.Config{AccountID: testAccountID}, "management API key is required"},
 		{"blank key", cloud.Config{AccountID: testAccountID, ManagementAPIKey: " "}, "management API key is required"},
 		{"unusable base URL", cloud.Config{AccountID: testAccountID, ManagementAPIKey: "k", BaseURL: "not a url"}, "must use http or https"},
@@ -60,6 +58,43 @@ func TestNewValidatesConfiguration(t *testing.T) {
 				t.Errorf("error = %v, want it to mention %q", err, tt.want)
 			}
 		})
+	}
+}
+
+// An organization management key manages role bindings and directory lookups without an account, so
+// New must accept an empty account ID. Account-scoped operations then fail clearly instead of
+// addressing an empty account path.
+func TestNewAllowsAnOrganizationKeyWithoutAnAccount(t *testing.T) {
+	client, err := cloud.New(cloud.Config{ManagementAPIKey: "k"})
+	if err != nil {
+		t.Fatalf("cloud.New: %v", err)
+	}
+	if client.AccountID() != "" {
+		t.Errorf("AccountID = %q, want empty", client.AccountID())
+	}
+}
+
+func TestAccountScopedOperationsRequireAnAccountID(t *testing.T) {
+	server := testutil.NewAPIServer(t)
+	client, err := cloud.New(cloud.Config{
+		BaseURL:           server.URL,
+		ManagementAPIKey:  testKey,
+		AllowInsecureHTTP: true,
+	})
+	if err != nil {
+		t.Fatalf("cloud.New: %v", err)
+	}
+	if _, err := client.DescribeAccount(context.Background()); err == nil || !strings.Contains(err.Error(), "account_id") {
+		t.Errorf("DescribeAccount error = %v, want it to name account_id", err)
+	}
+	if _, err := client.ListRegions(context.Background()); err == nil || !strings.Contains(err.Error(), "account_id") {
+		t.Errorf("ListRegions error = %v, want it to name account_id", err)
+	}
+	if _, err := client.Environments().List(context.Background()); err == nil || !strings.Contains(err.Error(), "account_id") {
+		t.Errorf("Environments.List error = %v, want it to name account_id", err)
+	}
+	if count := len(server.Requests()); count != 0 {
+		t.Errorf("server received %d requests, want none for missing account", count)
 	}
 }
 

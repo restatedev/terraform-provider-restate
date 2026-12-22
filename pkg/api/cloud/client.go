@@ -24,10 +24,14 @@ const DefaultBaseURL = "https://api.us.restate.cloud/cloud"
 type Config struct {
 	// BaseURL defaults to DefaultBaseURL when empty.
 	BaseURL string
-	// AccountID is the account every operation is scoped to. Required.
+	// AccountID is the account account-scoped operations address. It is required for those operations,
+	// and may be empty for an organization-scoped key with role
+	// rst:role::OrganizationManagementAccess, which manages role bindings and directory lookups
+	// without an account.
 	AccountID string
-	// ManagementAPIKey is an account-scoped key with role rst:role::ManagementApiAccess. Required, and
-	// sent to BaseURL and nowhere else.
+	// ManagementAPIKey is a management key, with role rst:role::ManagementApiAccess (account-scoped) or
+	// rst:role::OrganizationManagementAccess (organization-scoped). Required, and sent to BaseURL and
+	// nowhere else.
 	ManagementAPIKey string
 	// UserAgent identifies the provider and Terraform versions.
 	UserAgent string
@@ -45,8 +49,9 @@ type Config struct {
 	HTTPTransport http.RoundTripper
 }
 
-// Client is a concurrency-safe, immutable client for one account. Every operation is account-scoped,
-// so an account ID cannot be passed to the wrong call.
+// Client is a concurrency-safe, immutable client for one account or organization. Account-scoped
+// operations fail clearly when the client has no account ID; organization-scoped operations do not
+// need one.
 type Client struct {
 	accountID string
 	baseURL   string
@@ -58,9 +63,6 @@ type Client struct {
 // New validates cfg and returns a client. It performs no network I/O; credential validation is a
 // separate, explicit step.
 func New(cfg Config) (*Client, error) {
-	if strings.TrimSpace(cfg.AccountID) == "" {
-		return nil, errors.New("an account ID is required")
-	}
 	if strings.TrimSpace(cfg.ManagementAPIKey) == "" {
 		return nil, errors.New("a management API key is required")
 	}
@@ -114,6 +116,15 @@ func (c *Client) AccountID() string { return c.accountID }
 
 // BaseURL is the normalized endpoint this client talks to.
 func (c *Client) BaseURL() string { return c.baseURL }
+
+// requireAccount rejects an account-scoped operation on a client configured only with an
+// organization key. The error names the missing setting because an organization key alone is valid.
+func (c *Client) requireAccount(operation string) error {
+	if c.accountID == "" {
+		return fmt.Errorf("%s needs an account ID: set `account_id` on the provider or the RESTATE_CLOUD_ACCOUNT_ID environment variable; an organization-management key without an account only reaches organization-scoped operations", operation)
+	}
+	return nil
+}
 
 // decodeError reads the Cloud API's error body, which every documented error response shares:
 // `{"code": <number>, "message": <string>}`. A gateway in front of the API can substitute an HTML

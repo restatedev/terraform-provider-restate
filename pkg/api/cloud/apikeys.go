@@ -31,6 +31,9 @@ var (
 // Retry safety is RetryThrottleOnly: a 5xx here may mean the key exists, and a retry would mint a
 // second credential that nothing tracks.
 func (k *APIKeys) Create(ctx context.Context, input CreateAPIKeyInput) (APIKey, error) {
+	if err := k.client.requireAccount("CreateApiKey"); err != nil {
+		return APIKey{}, err
+	}
 	if input.EnvironmentID == "" {
 		return APIKey{}, errors.New("an environment ID is required")
 	}
@@ -90,6 +93,9 @@ func (k *APIKeys) Create(ctx context.Context, input CreateAPIKeyInput) (APIKey, 
 //
 // A key the API reports as DELETED is returned as-is; GetActive collapses that into absence.
 func (k *APIKeys) Get(ctx context.Context, ref APIKeyRef) (APIKey, error) {
+	if err := k.client.requireAccount("DescribeApiKey"); err != nil {
+		return APIKey{}, err
+	}
 	if ref.EnvironmentID == "" {
 		return APIKey{}, errors.New("an environment ID is required")
 	}
@@ -140,6 +146,9 @@ func (k *APIKeys) GetActive(ctx context.Context, ref APIKeyRef) (APIKey, error) 
 // rather than pretending to return keys. It is not the generic Lister capability: keys are scoped to
 // an environment, and there is no account-wide listing to implement Lister against.
 func (k *APIKeys) ListForEnvironment(ctx context.Context, environmentID string) ([]APIKeyRef, error) {
+	if err := k.client.requireAccount("ListApiKeys"); err != nil {
+		return nil, err
+	}
 	if environmentID == "" {
 		return nil, errors.New("an environment ID is required")
 	}
@@ -166,6 +175,9 @@ func (k *APIKeys) ListForEnvironment(ctx context.Context, environmentID string) 
 // whatever is authenticating with it, but that is the operation's purpose rather than a side effect,
 // so it needs no separate opt-in.
 func (k *APIKeys) Delete(ctx context.Context, ref APIKeyRef, _ struct{}) error {
+	if err := k.client.requireAccount("DeleteApiKey"); err != nil {
+		return err
+	}
 	if ref.EnvironmentID == "" {
 		return errors.New("an environment ID is required")
 	}

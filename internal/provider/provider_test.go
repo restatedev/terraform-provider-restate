@@ -45,6 +45,9 @@ func cloudServer(t *testing.T) *testutil.APIServer {
 	t.Helper()
 	server := testutil.NewAPIServer(t)
 	server.On("DescribeAccount", testutil.JSON(`{"environments":[],"billingMode":"account"}`))
+	// An account key can describe its account but cannot read the organization directory, which is
+	// how credential validation distinguishes it from an organization management key.
+	server.On("ListOrganizationGroups", testutil.Error(403, "not an organization key"))
 	server.On("GetAccountLimits", testutil.JSON(`{"freeEnvironments":{"usage":0,"limit":3}}`))
 	server.On("ListRegions", testutil.JSON(`{"regions":[{"regionName":"us-east-1","regionDisplayName":"US East (N. Virginia)"}]}`))
 	return server
@@ -98,6 +101,62 @@ func TestConfigureAcceptsACloudOnlyConfiguration(t *testing.T) {
 	if count := admin.CallCount("/version"); count != 0 {
 		t.Errorf("the Admin API was probed %d times by a Cloud-only configuration", count)
 	}
+}
+
+// A management key without an account_id is valid for an organization-scoped key with role
+// rst:role::OrganizationManagementAccess: it reaches role bindings and directory lookups without an
+// account. Credential validation probes the directory instead of DescribeAccount.
+func TestConfigureAcceptsAnOrganizationManagementKeyWithoutAnAccount(t *testing.T) {
+	clearProviderEnvironment(t)
+	cloud := testutil.NewAPIServer(t)
+	cloud.On("ListOrganizationGroups", testutil.JSON(`{"groups":[]}`))
+	cloud.On("ListOrganizationUsers", testutil.JSON(`{"users":[]}`))
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protocolProviders(),
+		Steps: []resource.TestStep{{
+			Config: providerBlock(map[string]string{
+				"cloud_api_url":      cloud.URL,
+				"management_api_key": "key_organization",
+			}) + `
+data "restate_cloud_organization_users" "probe" {}
+`,
+		}},
+	})
+
+	if count := cloud.CallCount("ListOrganizationGroups"); count == 0 {
+		t.Error("the organization-scoped credential validation probe was not sent")
+	}
+	if count := cloud.CallCount("DescribeAccount"); count != 0 {
+		t.Errorf("DescribeAccount called %d times without an account, want 0", count)
+	}
+	if auth := cloud.LastRequest().Authorization; auth != "Bearer key_organization" {
+		t.Errorf("Authorization = %q, want the organization key", auth)
+	}
+}
+
+// An organization management key without an account_id reaches only organization-scoped resources.
+// An account-scoped resource must fail with an actionable account_id diagnostic rather than
+// addressing an empty account path.
+func TestOrganizationKeyWithoutAnAccountRejectsAccountScopedResources(t *testing.T) {
+	clearProviderEnvironment(t)
+	cloud := cloudFake(t)
+	cloud.OrganizationManagementKey = true
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: protocolProviders(),
+		Steps: []resource.TestStep{{
+			Config: providerBlock(map[string]string{
+				"cloud_api_url":      cloud.URL,
+				"management_api_key": "key_organization",
+			}) + `
+resource "restate_cloud_environment" "test" {
+  name = "prod"
+}
+`,
+			ExpectError: regexp.MustCompile(`(?s)needs a Restate Cloud account.*account_id.*RESTATE_CLOUD_ACCOUNT_ID`),
+		}},
+	})
 }
 
 // An Admin-only configuration is equally valid: it configures an existing environment without any
@@ -188,11 +247,6 @@ func TestConfigureRejectsAPartialCredentialSet(t *testing.T) {
 		expectError *regexp.Regexp
 	}{
 		{
-			name:        "management key without an account",
-			attributes:  map[string]string{"management_api_key": "key_management"},
-			expectError: regexp.MustCompile(`(?s)Incomplete Restate Cloud configuration.*without an account ID`),
-		},
-		{
 			name:        "account without a management key",
 			attributes:  map[string]string{"account_id": "acc_1a2b3c"},
 			expectError: regexp.MustCompile(`(?s)Incomplete Restate Cloud configuration.*without a management API key`),
@@ -242,13 +296,14 @@ func TestConfigureReadsEnvironmentVariables(t *testing.T) {
 		}},
 	})
 
-	if cloud.CallCount("DescribeAccount") == 0 {
+	requests := cloud.RequestsFor("DescribeAccount")
+	if len(requests) == 0 {
 		t.Fatal("the Cloud API was not configured from environment variables")
 	}
-	if path := cloud.LastRequest().Path; path != "/acc_from_env/DescribeAccount" {
+	if path := requests[0].Path; path != "/acc_from_env/DescribeAccount" {
 		t.Errorf("path = %q, want the account from the environment", path)
 	}
-	if auth := cloud.LastRequest().Authorization; auth != "Bearer key_from_env" {
+	if auth := requests[0].Authorization; auth != "Bearer key_from_env" {
 		t.Errorf("Authorization = %q, want the key from the environment", auth)
 	}
 	if admin.CallCount("/version") == 0 {
@@ -276,7 +331,11 @@ func TestExplicitConfigurationOverridesTheEnvironment(t *testing.T) {
 		}},
 	})
 
-	request := configured.LastRequest()
+	requests := configured.RequestsFor("DescribeAccount")
+	if len(requests) == 0 {
+		t.Fatal("the Cloud API did not call DescribeAccount")
+	}
+	request := requests[0]
 	if request.Path != "/acc_configured/DescribeAccount" {
 		t.Errorf("path = %q, want the explicitly configured account", request.Path)
 	}
@@ -497,13 +556,18 @@ data "restate_cloud_regions" "second" {
 		}},
 	})
 
-	if path := first.LastRequest().Path; path != "/acc_first/DescribeAccount" {
+	firstDescribe := first.RequestsFor("DescribeAccount")
+	secondDescribe := second.RequestsFor("DescribeAccount")
+	if len(firstDescribe) == 0 || len(secondDescribe) == 0 {
+		t.Fatal("both aliased providers must send DescribeAccount")
+	}
+	if path := firstDescribe[0].Path; path != "/acc_first/DescribeAccount" {
 		t.Errorf("default provider addressed %q", path)
 	}
-	if path := second.LastRequest().Path; path != "/acc_second/DescribeAccount" {
+	if path := secondDescribe[0].Path; path != "/acc_second/DescribeAccount" {
 		t.Errorf("aliased provider addressed %q", path)
 	}
-	if auth := second.LastRequest().Authorization; auth != "Bearer key_second" {
+	if auth := secondDescribe[0].Authorization; auth != "Bearer key_second" {
 		t.Errorf("aliased provider used %q, want its own credential", auth)
 	}
 }

@@ -4,19 +4,26 @@
 | --- | --- |
 | File | `openapi.yaml` |
 | Source | `generated/schema/openapi.yaml` in the `restatedev/restate-cloud` repository |
-| Upstream revision | `acc4fdcb04fd9a9f18ac41456466d9d42cc9e99f`, on the `main` branch, which includes the merges of restatedev/restate-cloud#2939 and #3122 |
-| Retrieved | 2026-12-02 |
+| Upstream revision | `ca8d9174b`, on the `pavel/org-management-access` branch of `restatedev/restate-cloud` |
+| Retrieved | 2026-12-22 |
 | Advertised `info.version` | `v1` |
 | OpenAPI version | 3.1.0 |
-| SHA-256 | `26666838d9871968a336adfbad837bcd251ba3febadeb53cc9b25e0c7a16524c` |
+| SHA-256 | `e525d74b952394d4bb80614450356c52c34e7cd69de3214231e2569d41ca0630` |
 | License | Proprietary; vendored with permission as the contract this provider is built against. |
 
 The snapshot is committed pristine and is never edited.
 
-Compared with the previous snapshot, the head of restatedev/restate-cloud#2939 (`848391c44ac79523e7796c506e368535ccaa428b`),
-`CreateByokRegistrationKey` accepts `aws` and `azure` as well as `gcp` (#3122). The snapshot also adds the
-`PutRoleBinding`, `DeleteRoleBinding`, `ListRoleBindings`, `UpdateApiKey` and `UpdateOrganizationApiKey` operations, and
-marks the older role-binding operations deprecated. The provider uses none of the role-binding or key-update operations.
+Compared with the previous snapshot (`acc4fdcb04fd9a9f18ac41456466d9d42cc9e99f`, on `main`, including
+restatedev/restate-cloud#2939 and #3122), this snapshot adds `rst:role::OrganizationManagementAccess`
+to `OrganizationApiKeyRoleId`. That role lets the provider authenticate with an organization-scoped
+management key, including without an `account_id`, for organization-wide RBAC role bindings and
+directory lookups. The snapshot also adds `DescribeRegionRelease` and refines several region-access
+error descriptions. `CreateByokRegistrationKey` continues to accept `aws`, `azure` and `gcp` (#3122),
+the `PutRoleBinding`, `DeleteRoleBinding`, `ListRoleBindings`, `UpdateApiKey` and
+`UpdateOrganizationApiKey` operations remain present, and the older role-binding operations remain
+deprecated. The provider uses `ListOrganizationGroups`, `ListOrganizationUsers`, `ListAccounts`,
+`ListRoleBindings`, `PutRoleBinding` and `DeleteRoleBinding` for RBAC and directory support; it does
+not use the deprecated role-binding operations, the key-update operations, or `DescribeRegionRelease`.
 
 ## Generator
 

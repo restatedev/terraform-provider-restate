@@ -28,6 +28,9 @@ var _ api.Creator[CreateByokRegistrationKeyInput, ByokRegistrationKey] = (*ByokR
 // Retry safety is RetryThrottleOnly: a repeat after an ambiguous failure would mint a second key, and
 // every key that no region has used counts against the account's limit until it expires.
 func (r *ByokRegistrations) Create(ctx context.Context, input CreateByokRegistrationKeyInput) (ByokRegistrationKey, error) {
+	if err := r.client.requireAccount("CreateByokRegistrationKey"); err != nil {
+		return ByokRegistrationKey{}, err
+	}
 	if input.ProviderRegion == "" {
 		return ByokRegistrationKey{}, errors.New("a provider region is required")
 	}
@@ -80,6 +83,9 @@ func (r *ByokRegistrations) Create(ctx context.Context, input CreateByokRegistra
 //
 // Retry safety is RetryServerErrors: repeating the call on a deleted region answers the same.
 func (r *ByokRegistrations) DeleteRegion(ctx context.Context, regionID string) error {
+	if err := r.client.requireAccount("DeleteByokRegion"); err != nil {
+		return err
+	}
 	if regionID == "" {
 		return errors.New("a region ID is required")
 	}

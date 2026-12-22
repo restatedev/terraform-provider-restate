@@ -44,6 +44,9 @@ var ErrRegionGrantGone = errors.New("the region grant no longer exists")
 // Retry safety is RetryServerErrors: a repeat answers the grant the first request created while it
 // lives, so a retry cannot create a second one.
 func (g *RegionGrants) Create(ctx context.Context, input CreateRegionGrantInput) (RegionGrant, error) {
+	if err := g.client.requireAccount("CreateRegionGrant"); err != nil {
+		return RegionGrant{}, err
+	}
 	body := generated.CreateRegionGrantJSONRequestBody{Cloud: generated.CreateRegionGrantRequestCloud(input.Cloud)}
 	if input.Owner != "" {
 		owner := generated.RegionGrantOwner(input.Owner)
@@ -100,6 +103,9 @@ func (g *RegionGrants) Create(ctx context.Context, input CreateRegionGrantInput)
 
 // Get describes one region grant, whatever its status.
 func (g *RegionGrants) Get(ctx context.Context, grantID string) (RegionGrant, error) {
+	if err := g.client.requireAccount("DescribeRegionGrant"); err != nil {
+		return RegionGrant{}, err
+	}
 	if grantID == "" {
 		return RegionGrant{}, errors.New("a region grant ID is required")
 	}
@@ -133,6 +139,9 @@ func (g *RegionGrants) GetLive(ctx context.Context, grantID string) (RegionGrant
 // List enumerates the live grants of one owner. An organization's key cannot list an account's
 // grants, and an account's key cannot list its organization's.
 func (g *RegionGrants) List(ctx context.Context, owner RegionGrantOwner) ([]RegionGrant, error) {
+	if err := g.client.requireAccount("ListRegionGrants"); err != nil {
+		return nil, err
+	}
 	body := generated.ListRegionGrantsJSONRequestBody{}
 	if owner != "" {
 		wire := generated.RegionGrantOwner(owner)
@@ -159,6 +168,9 @@ func (g *RegionGrants) List(ctx context.Context, owner RegionGrantOwner) ([]Regi
 // Retry safety is RetryServerErrors: a repeat with the same output while the grant is CONFIRMING or
 // READY changes nothing, and another output for a READY grant is refused.
 func (g *RegionGrants) Confirm(ctx context.Context, grantID string, grant map[string]string) (RegionGrant, error) {
+	if err := g.client.requireAccount("ConfirmRegionGrant"); err != nil {
+		return RegionGrant{}, err
+	}
 	if grantID == "" {
 		return RegionGrant{}, errors.New("a region grant ID is required")
 	}
@@ -223,6 +235,9 @@ func (g *RegionGrants) WaitUntilConfirmed(ctx context.Context, grantID string, g
 //
 // Retry safety is RetryServerErrors: deleting a deleted grant changes nothing.
 func (g *RegionGrants) Delete(ctx context.Context, grantID string, _ struct{}) error {
+	if err := g.client.requireAccount("DeleteRegionGrant"); err != nil {
+		return err
+	}
 	if grantID == "" {
 		return errors.New("a region grant ID is required")
 	}

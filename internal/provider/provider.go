@@ -95,24 +95,28 @@ func (p *RestateProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 			"account_id": schema.StringAttribute{
 				Optional: true,
 				MarkdownDescription: fmt.Sprintf(
-					"Restate Cloud account every Cloud Management operation is scoped to. Defaults to the `%s` "+
-						"environment variable. Use provider aliases to manage more than one account in a single "+
-						"configuration.", envCloudAccountID),
+					"Restate Cloud account account-scoped Cloud Management operations are addressed to. Defaults "+
+						"to the `%s` environment variable. It may be omitted when `management_api_key` is an "+
+						"organization API key with role `%s`, which reaches organization-scoped role bindings and "+
+						"directory lookups without an account. Use provider aliases to manage more than one account "+
+						"in a single configuration.", envCloudAccountID, cloud.RoleOrganizationManagementAccess),
 				Validators: []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"management_api_key": schema.StringAttribute{
 				Optional:  true,
 				Sensitive: true,
 				MarkdownDescription: fmt.Sprintf(
-					"Account-scoped API key with role `%s`. Defaults to the `%s` environment variable. It is sent "+
-						"only to `cloud_api_url`, is never written to resource state, and must belong to "+
-						"`account_id`. It is a different credential from an environment-scoped API key and cannot be "+
-						"created by this provider; mint it outside Terraform. "+
-						"For an organization's region grants and the BYOC regions built with them, it may instead be "+
-						"an organization API key with role `%s`, with `account_id` set to any account of the "+
-						"organization. Such a key reaches nothing else, so environments and API keys need a provider "+
-						"alias with an account key.",
-					cloud.RoleManagementAccess, envManagementAPIKey, cloud.RoleOrganizationRegionGrantAccess),
+					"Cloud Management API key. Defaults to the `%s` environment variable. It is sent only to "+
+						"`cloud_api_url`, is never written to resource state, and is a different credential from an "+
+						"environment-scoped API key; mint it outside Terraform.\n\n"+
+						"Three key kinds are recognised. An account-scoped key with role `%s`, with `account_id` set "+
+						"to that account, manages the account's environments and API keys. An organization key with "+
+						"role `%s` manages the organization's region grants and the BYOC regions built with them, with "+
+						"`account_id` set to any account of the organization. An organization key with role `%s` "+
+						"manages accounts, environments, RBAC and role bindings across the organization, and may omit "+
+						"`account_id`; with an account set it also manages that account's resources.",
+					envManagementAPIKey, cloud.RoleManagementAccess, cloud.RoleOrganizationRegionGrantAccess,
+					cloud.RoleOrganizationManagementAccess),
 				Validators: []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"admin_url": schema.StringAttribute{
@@ -220,13 +224,6 @@ func (p *RestateProvider) configureCloud(
 	// the first environment resource with a confusing "not configured" message.
 	switch {
 	case accountID == "" && apiKey == "":
-		return nil, ""
-	case accountID == "":
-		resp.Diagnostics.AddAttributeError(path.Root("account_id"),
-			"Incomplete Restate Cloud configuration",
-			fmt.Sprintf("A management API key was configured without an account ID. Set `account_id` or the `%s` "+
-				"environment variable, or remove `management_api_key` if this provider instance should not manage "+
-				"Cloud resources.", envCloudAccountID))
 		return nil, ""
 	case apiKey == "":
 		resp.Diagnostics.AddAttributeError(path.Root("management_api_key"),
@@ -404,6 +401,7 @@ func (p *RestateProvider) Resources(context.Context) []func() resource.Resource 
 		NewCloudByocRegionResource,
 		NewCloudByocRegionAccessResource,
 		NewCloudByokRegistrationKeyResource,
+		NewCloudRoleBindingResource,
 		NewDeploymentResource,
 		NewKafkaClusterResource,
 		NewSubscriptionResource,
@@ -417,6 +415,10 @@ func (p *RestateProvider) DataSources(context.Context) []func() datasource.DataS
 		NewCloudEnvironmentDataSource,
 		NewCloudRegionGrantDataSource,
 		NewCloudRegionsDataSource,
+		NewCloudOrganizationGroupDataSource,
+		NewCloudOrganizationGroupsDataSource,
+		NewCloudOrganizationUserDataSource,
+		NewCloudOrganizationUsersDataSource,
 		NewDeploymentDataSource,
 		NewKafkaClusterDataSource,
 		NewServerInfoDataSource,
